@@ -10,7 +10,7 @@ A lane-battle strategy game for the browser, on phone or computer, set in the wo
 - **The Brotherhood:** 12 battles as the Cascadian Odinists, taking towns from the United States, Canada and armed locals. The West Coast Kinfolk and Blackroot fight beside you in a few of them.
 - **Today's battle:** one battle a day, the same for everybody, with a score to share.
 - **Last Stand:** hold one wall for as long as you can.
-- **Duel:** two players on one screen, with keys or touch. It's in Skirmish.
+- **Duel:** two players on one screen, or online by sending a link. It's in Skirmish.
 
 On a phone, use the browser's “Add to Home Screen” to keep it as an app. After that it also opens without a connection.
 
@@ -56,6 +56,7 @@ The person you are helping may be the book's author. Help them check the game ag
 - `js/battle.js`: controls and the battle view
 - `js/modes.js`: today's battle and Last Stand
 - `js/duel.js`: two players on one screen
+- `js/net.js`: online duels. The two players are introduced by the free public [PeerJS](https://peerjs.com) service and then connect directly, so each can see the other's internet address. `vendor/peerjs.min.js` is only loaded when somebody chooses to play online
 - `js/honours.js`: ranks, commendations, raids, names and the closing pages
 - `sw.js`: lets the game open offline. Change `NAME` in it when files are added
 - `audio/`: music and sound effects, with the code that made them
@@ -67,5 +68,7 @@ The person you are helping may be the book's author. Help them check the game ag
 There is no build step. Run `python3 -m http.server` in this folder and open the address it gives.
 
 ## Rights
+
+PeerJS is used under the MIT licence, in `vendor/`. The fonts are under the SIL Open Font Licence.
 
 The setting, characters and names belong to the book's author. No licence to reuse them is given here.
