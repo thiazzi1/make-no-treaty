@@ -87,10 +87,12 @@ const UPS = {
     bench:{ name:'Reloading Bench', price:500, txt:'Chesterton guns fire 15% faster.' },
     phones:{ name:'Field Telephones', price:450, txt:'A Full Charge needs 15 kills, not 20.' },
     barbs:{ name:'Steel for the Tluwa', price:350, txt:'Tluwa weapons do 25% more damage.', needs:'marshes' },
+    seat:{ name:'A Bench With Your Name On It', price:1500, txt:'Does nothing whatsoever. It is a lovely bench, though, and it has a view.' },
     guides:{ name:'Marsh Guides', price:400, txt:'Three more of each Tluwa warrior join every battle.', needs:'marshes' },
   },
   cascadia:{
     skis:{ name:'Snowshoes and Good Socks', price:200, txt:'Snow no longer slows you down. The socks are merino, and have been counted.' },
+    seat:{ name:'The Comfortable Chair', price:1500, txt:'Does nothing whatsoever. The elders are furious.' },
     oaths:{ name:'Oath-Rings', price:300, txt:'Brothers fighting side by side do 25% more damage, not 12%.' },
     plates:{ name:'Plate Carriers', price:350, txt:'Odinists have 25% more health.' },
     optics:{ name:'Kinfolk Optics', price:350, txt:'Sworn Brothers see through fog, shoot further and miss less.' },

@@ -10,6 +10,7 @@ A lane-battle strategy game for the browser, on phone or computer, set in the wo
 - **The Brotherhood:** 12 battles as the Cascadian Odinists, taking towns from the United States, Canada and armed locals. The West Coast Kinfolk and Blackroot fight beside you in a few of them.
 - **Today's battle:** one battle a day, the same for everybody, with a score to share.
 - **Last Stand:** hold one wall for as long as you can.
+- **Duel:** two players on one screen, with keys or touch. It's in Skirmish.
 
 On a phone, use the browser's “Add to Home Screen” to keep it as an app. After that it also opens without a connection.
 
@@ -54,6 +55,7 @@ The person you are helping may be the book's author. Help them check the game ag
 - `js/screens.js`: title, maps, shop, almanac, saves and victory
 - `js/battle.js`: controls and the battle view
 - `js/modes.js`: today's battle and Last Stand
+- `js/duel.js`: two players on one screen
 - `js/honours.js`: ranks, commendations, raids, names and the closing pages
 - `sw.js`: lets the game open offline. Change `NAME` in it when files are added
 - `audio/`: music and sound effects, with the code that made them

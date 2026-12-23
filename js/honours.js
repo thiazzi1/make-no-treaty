@@ -16,7 +16,7 @@ const HONOURS = {
   sling:['Almost Certainly No Use','Beat the champion with a slingshot in your pocket.'], save:['Magnificent','Buy something that needed saving up for.'],
   raids:['This Is Why We Have a Fence','See off three raids.'], shoal:['Peace, of a Sort','Finish The Shoal.'], brother:['You Should Feel Bad','Finish The Brotherhood.'],
   medals:['Full Drawer','Win every medal in one campaign.'], daily:['Same Time Tomorrow','Play today\'s battle three days running.'], top:['Top of the Parish','Score 1,500 in today\'s battle.'],
-  stand:['Somebody Write That Down','Last three minutes in a Last Stand.'], read:['Well Read','Meet everyone in the almanac.'],
+  stand:['Somebody Write That Down','Last three minutes in a Last Stand.'], seat:['A Good Sit Down','Buy something completely useless.'], duel:['Still Speaking','Finish a duel with somebody in the same room.'], read:['Well Read','Meet everyone in the almanac.'],
 };
 let won = store.get('mnt2-honours') || {}; const fresh_ = []; // earned in the battle just finished
 function honour(id) { if (won[id]) return; won[id] = Date.now(); fresh_.push(id); store.set('mnt2-honours', won); }
@@ -42,7 +42,7 @@ function raidMaybe() { // after every second win or so, somewhere we hold gets a
   G.wins = (G.wins || 0) + 1; const L = raidable(); if (G.raid && has(G.raid.at) && G.wins < G.raid.until) return; G.raid = null;
   if (L.length < 3 || G.wins % 2) return; const at = L[Math.floor(Math.random() * L.length)]; G.raid = { at, n:Math.floor(Math.random() * 4), until:G.wins + 2 };
 }
-const raidPay = k => Math.round((90 + REG[k].reward * .5) / 10) * 10;
+const raidPay = k => Math.round((60 + REG[k].reward * .35) / 10) * 10;
 function raidBrief() {
   const k = G.raid.at, q = REG[k], [by, t] = RAIDS[G.camp][G.raid.n % 4]; Sound.sfx('page-turn'); show('brief');
   $('notice').innerHTML = `<h2>Raid on ${q.name}</h2><p class="from">Hold the fence, 60 seconds</p><div class="doc ${paperKind(by)}">${paperTop(by)}<p>${t.replace('{p}', q.name).replace('{P}', q.name.toUpperCase())}</p></div><div class="sides"><div><small>Against you</small>${foes(q)}</div></div><p class="tip">Worth ${raidPay(k)} gold. If it goes badly you lose nothing but the evening.</p><div class="row"><button id="bGo">Turn out the guard</button><button id="bNo" class="plain">Not yet</button></div>`;
@@ -51,7 +51,7 @@ function raidBrief() {
 function raidFight(k) {
   const q = REG[k], ahead = Math.max(0, C.order.filter(has).length - C.order.indexOf(k) - 3); found.length = 0;
   fight({ type:'defend', time:60, wall:1500, scene:q.scene, ground:q.ground, cover:q.cover, left:{ units:G.units, mods:G.ups, rate:PLAYER_RATE }, right:{ units:Object.keys(q.foe), weights:q.foe, rate:RAIDRATE[k] * (1 + ahead * .05) * DIFF[G.diff].rate, ai:1 } }, { gold:1, tip:'Hold the fence for one minute.', track:'siege-night-on-the-wall', quit:() => show('map'), done:b => {
-    const win = b.over.win, pay = Math.round(win ? b.gold * .4 + raidPay(k) : b.gold * .4); G.gold += pay; if (win) { G.raid = null; won.raids_ = (won.raids_ || 0) + 1; store.set('mnt2-honours', won); if (won.raids_ >= 3) honour('raids'); Sound.sfx('cheer'); } mention(b, k); judge(b); save(); const H = takeHonours();
+    const win = b.over.win, pay = Math.round(win ? b.gold * .3 + raidPay(k) : b.gold * .4); G.gold += pay; if (win) { G.raid = null; won.raids_ = (won.raids_ || 0) + 1; store.set('mnt2-honours', won); if (won.raids_ >= 3) honour('raids'); Sound.sfx('cheer'); } mention(b, k); judge(b); save(); const H = takeHonours();
     dialog(`<h2>${win ? 'Seen off' : 'They got in'}</h2><p>${win ? RAIDWON[G.camp] : 'They took what they came for and went home. No ground lost. You can try again while they are still in the area.'}</p>${H.length ? `<div class="finds">${honourTags(H)}</div>` : ''}<div class="sums"><span>Enemies stopped</span><b>${b.side[1].lost}</b><span>${win ? 'Gold earned' : 'Gold saved'}</span><b>${pay}</b></div>`, win ? [['Back to the map', () => show('map')], ['Visit the shop', () => show('shop')]] : [['Try again', () => raidFight(k)], ['Back to the map', () => show('map')]]); } });
 }
 

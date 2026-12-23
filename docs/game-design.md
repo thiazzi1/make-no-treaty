@@ -53,10 +53,26 @@ This describes the second playable version. Numbers live in `js/data.js`.
 - Gold buys people, improvements and one very large, very expensive machine per campaign.
 - Each battle has three medals, worth extra gold the first time.
 - The almanac fills in as things are met.
+- Medals add up to ranks. Each promotion pays 100 gold.
+- After every second win, somewhere you hold may be raided. Raids last a minute and are optional.
+- Whoever stops the most enemies single-handed gets a name, and is remembered on the campaign's last page.
+- Commendations are kept in the almanac.
+- The shop also sells one thing, for 1,500 gold, that does nothing at all.
 - Progress saves itself. There are also four save slots and a code for moving devices.
+
+## Beyond the campaigns
+
+- **Today's battle** is built from the date, so everyone gets the same armies, ground and twist. Points come from enemies stopped, ground held, winning and time to spare.
+- **Last Stand** has no clock. The enemy speeds up steadily, and something large arrives every 45 seconds. Your own limited units come back at the same moment.
+- **Duels** give each player half the screen.
+
+## Learning the game
+
+- The first battle of a campaign is coached, and pauses for the first two steps. It only happens once.
+- Hold any card to read about it.
+- After a defeat, the game looks at what did the damage and says one useful thing.
 
 ## Next
 
 - Campaigns for Canada, the Tluwa or Carnazial
 - The European Federation, USPS-A, Deseret and the IMC
-- Two players on one keyboard, as in Warlords 2
