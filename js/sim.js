@@ -75,7 +75,7 @@ class Battle {
     if (src && src.d.frenzy && src.hp > 0 && this.side[src.side].mods.fury) src.hp = Math.min(src.max, src.hp + 35);
     u.hp = 0; const s = 1 - u.side; this.side[u.side].lost++; if (src) { const T = this.side[src.side].stopped; T[src.id] = (T[src.id] || 0) + 1; }
     this.side[s].kills = Math.min(this.chargeNeed(s), this.side[s].kills + (u.d.big ? 4 : 1));
-    if (s === 0) this.gold += u.d.bounty; this.ev.push({ e:'die', u, gold:s === 0 ? u.d.bounty : 0 });
+    if (s === 0) this.gold += u.d.bounty; this.ev.push({ e:'die', u, src, gold:s === 0 ? u.d.bounty : 0 });
     if (u.d.boss) this.end(true, 'boss');
   }
   end(win, why) { if (!this.over) { this.over = { win, why }; this.ev.push({ e:'end', win }); } }
