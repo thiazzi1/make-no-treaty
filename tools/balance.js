@@ -1,14 +1,13 @@
-// node tools/balance.js [runs]  Plays every region many times with a computer player, to check difficulty.
-const { Battle } = require('../js/sim.js');
-const R = +process.argv[2] || 200, plan = {
-  nakushal:[['militia','soldier'],{}], uraq:[['militia','soldier'],{sandbags:1}], westwood:[['militia','soldier','chaplain'],{}],
-  marshes:[['militia','soldier','chaplain','marcher','javelin'],{sandbags:1}], tlaqambara:[['militia','soldier','gunner','chaplain','marcher','javelin'],{sandbags:1}],
-  wall:[['militia','soldier','gunner','chaplain','marcher','javelin'],{sandbags:1,plates:1}], terraces:[['militia','soldier','gunner','chaplain','marcher','javelin'],{sandbags:1,plates:1,blessed:1}],
-  qarum:[['militia','soldier','gunner','chaplain','marcher','javelin','veteran'],{sandbags:1,plates:1,blessed:1}], ushkal:[['militia','soldier','gunner','chaplain','marcher','javelin','hunter'],{sandbags:1,plates:1,blessed:1,grenades:1}],
-  qarumbat:[['militia','soldier','gunner','chaplain','marcher','javelin','hunter','veteran'],{sandbags:1,plates:1,blessed:1,grenades:1,drill:1}], sanctuary:[['militia','soldier','gunner','chaplain','railgun','marcher','javelin','hunter','veteran'],{sandbags:1,plates:1,blessed:1,grenades:1,drill:1,litany:1}] };
-for (const id in plan) { const r = REGIONS[id], out = [];
-  for (const d of [.8, 1, 1.2]) { let w = 0, t = 0, g = 0, b = 0;
-    for (let i = 0; i < R; i++) { const x = new Battle({ ...r, left:{ units:plan[id][0], mods:plan[id][1], ai:1, lag:.7, rate:PLAYER_RATE }, right:{ units:Object.keys(r.foe), weights:r.foe, rate:r.rate * d, ai:1 } });
-      while (!x.over && x.t < 400) { x.step(1/30); x.ev.length = 0; } if (x.over && x.over.win) w++; t += x.t; g += x.gold; b += r.wall ? x.wall / r.wall * 100 : x.bar; }
-    out.push(`${(w/R*100).toFixed(0).padStart(3)}% ${(t/R).toFixed(0)}s g${(g/R).toFixed(0)} b${(b/R).toFixed(0)}`); }
-  console.log(id.padEnd(11), out.join(' | ')); }
+// node tools/balance.js [tune]   Plays both campaigns with a deliberately hesitant computer player,
+// buying things in a sensible order with the gold it would really have. "tune" searches for fair enemy strengths.
+const { Battle } = require('../js/sim.js'); const TUNE = process.argv[2] === 'tune', LAG = 2.6;
+const BUY = { ngaruqal:['chaplain','sandbags','gunner','plates','hunter','blessed','railgun','grenades','drill','litany','veteran','tractor','bench','phones','barbs'], cascadia:['rocket','plates','berserker','oaths','drill','rider','optics','apr','skis','phones','tank','shells','shaman','fury'] };
+const goal = i => [.93,.9,.87,.85,.83,.8,.8,.77,.75,.73,.7,.68][i];
+function play(c, q, units, mods, rate, d, lag, n) { let w = 0, g = 0, t = 0; const all = [...units, ...(q.lend || []).filter(u => !units.includes(u)), ...Object.keys(q.allies || {})];
+  for (let i = 0; i < n; i++) { const x = new Battle({ ...q, bossHp:DIFF[d].boss, left:{ units:all, mods, limits:q.allies, ai:1, lag, rate:PLAYER_RATE }, right:{ units:Object.keys(q.foe), weights:q.foe, rate:rate * DIFF[d].rate, ai:1 } }); while (!x.over && x.t < 400) { x.step(1/30); x.ev.length = 0; } if (x.over && x.over.win) w++; g += x.gold; t += x.t; } return [w / n, g / n, t / n]; }
+for (const c in CAMPAIGNS) { const C = CAMPAIGNS[c]; let gold = 150, units = [...C.start], mods = {}, list = [...BUY[c]]; console.log('\n' + c);
+  C.order.forEach((k, i) => { const q = C.regions[k];
+    while (list.length) { const b = list[0], ok = !(UNITS[b] && UNITS[b].f === 'tluwa' || UPS[c][b] && UPS[c][b].needs) || units.includes('marcher'); if (!ok) { const j = list.findIndex(z => !(UNITS[z] && UNITS[z].f === 'tluwa') && !(UPS[c][z] && UPS[c][z].needs)); if (j < 0) break; list.unshift(...list.splice(j, 1)); continue; } const p = UNITS[b] ? UNITS[b].price : UPS[c][b].price; if (p > gold) break; gold -= p; list.shift(); if (UNITS[b]) units.push(b); else mods[b] = 1; }
+    let rate = q.rate; if (TUNE) { let a = .25, z = 2.2; for (let s = 0; s < 7; s++) { const m = (a + z) / 2; play(c, q, units, mods, m, 'normal', LAG, 60)[0] > goal(i) ? a = m : z = m; } rate = (a + z) / 2; }
+    const g = play(c, q, units, mods, rate, 'gentle', LAG, 60), n = play(c, q, units, mods, rate, 'normal', LAG, 100), h = play(c, q, units, mods, rate, 'hard', LAG, 60), f = play(c, q, units, mods, rate, 'normal', .7, 60), P = x => String(Math.round(x * 100)).padStart(3) + '%';
+    console.log(k.padEnd(12), 'rate', rate.toFixed(2), '| Gentle', P(g[0]), 'Proper', P(n[0]), 'Grim', P(h[0]), 'quick', P(f[0]), `| ${n[2].toFixed(0)}s gold ${n[1].toFixed(0)}+${q.reward} | has ${units.length} units, ${Object.keys(mods).length} upgrades`); gold += n[1] + q.reward; if (q.keep) units.push(...q.lend); }); }

@@ -327,5 +327,117 @@
   "group": "Interface",
   "use": "Map region captured",
   "seconds": 0.99
+ },
+ {
+  "id": "shotgun",
+  "file": "shotgun.wav",
+  "group": "Vehicles and heavy weapons",
+  "use": "Shotguns",
+  "seconds": 0.67
+ },
+ {
+  "id": "tank-fire",
+  "file": "tank-fire.wav",
+  "group": "Vehicles and heavy weapons",
+  "use": "Tank gun",
+  "seconds": 1.57
+ },
+ {
+  "id": "rocket-launch",
+  "file": "rocket-launch.wav",
+  "group": "Vehicles and heavy weapons",
+  "use": "Rocket launch",
+  "seconds": 0.92
+ },
+ {
+  "id": "engine-start",
+  "file": "engine-start.wav",
+  "group": "Vehicles and heavy weapons",
+  "use": "Vehicle arrives",
+  "seconds": 1.94
+ },
+ {
+  "id": "horse",
+  "file": "horse.wav",
+  "group": "Vehicles and heavy weapons",
+  "use": "Rider sent",
+  "seconds": 1.01
+ },
+ {
+  "id": "truck-horn",
+  "file": "truck-horn.wav",
+  "group": "Vehicles and heavy weapons",
+  "use": "Convoy truck appears",
+  "seconds": 0.81
+ },
+ {
+  "id": "cheer",
+  "file": "cheer.wav",
+  "group": "People",
+  "use": "Victory",
+  "seconds": 2.22
+ },
+ {
+  "id": "avalanche",
+  "file": "avalanche.wav",
+  "group": "Battle signals",
+  "use": "Snow sweeps a lane",
+  "seconds": 3.51
+ },
+ {
+  "id": "rumble",
+  "file": "rumble.wav",
+  "group": "Battle signals",
+  "use": "Avalanche warning",
+  "seconds": 2.08
+ },
+ {
+  "id": "flag-taken",
+  "file": "flag-taken.wav",
+  "group": "Battle signals",
+  "use": "Flag captured",
+  "seconds": 0.66
+ },
+ {
+  "id": "flag-lost",
+  "file": "flag-lost.wav",
+  "group": "Battle signals",
+  "use": "Flag lost",
+  "seconds": 0.76
+ },
+ {
+  "id": "bottle",
+  "file": "bottle.wav",
+  "group": "Battle signals",
+  "use": "Bottle of fire lands",
+  "seconds": 0.74
+ },
+ {
+  "id": "medal-1",
+  "file": "medal-1.wav",
+  "group": "Interface",
+  "use": "Medal awarded",
+  "seconds": 0.98
+ },
+ {
+  "id": "medal-2",
+  "file": "medal-2.wav",
+  "group": "Interface",
+  "use": "Medal awarded",
+  "seconds": 0.99
+ },
+ {
+  "id": "medal-3",
+  "file": "medal-3.wav",
+  "group": "Interface",
+  "use": "Medal awarded",
+  "seconds": 0.99
+ },
+ {
+  "id": "page-found",
+  "file": "page-found.wav",
+  "group": "Interface",
+  "use": "New almanac entry",
+  "seconds": 0.9
  }
 ]

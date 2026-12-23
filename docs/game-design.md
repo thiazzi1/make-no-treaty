@@ -1,38 +1,61 @@
 # Game design
 
-This describes the first playable version. Numbers live in `js/data.js`.
+This describes the second playable version. Numbers live in `js/data.js`.
 
 ## Battles
 
 - Five lanes, seen side-on, with your side on the left.
-- **Mustering:** one meter fills over time, and each unit needs a certain amount. Sending anyone empties it. So the choice is a militiaman now or a Heavy Gunner in a moment.
-- **Field battle:** a unit that crosses the far edge pushes the bar your way. Fill it, or hold more than half when time runs out.
-- **Siege:** break the wall before time runs out. **Defence:** keep yours standing until it does.
-- **Full Charge:** 20 kills sends one unit type down every lane at once.
+- **Mustering:** one meter fills over time, and each unit needs a certain amount. Sending anyone empties it.
 - **Assault** units never stop for cover. **Marksman** units move between cover and are harder to shoot there.
+- **Full Charge:** 20 kills sends one unit type down every lane at once.
 - The opponent plays by the same rules.
+
+| Kind of battle | How to win |
+|---|---|
+| Field | Get troops off the far edge, or hold more than half when time runs out |
+| Flags | Hold more of the five flags for long enough |
+| Convoy | Stop enough trucks before too many escape |
+| Siege | Break the wall in time |
+| Defence | Keep your wall up until time runs out |
+| Champion | Beat one very large enemy |
+
+## Every level introduces something
+
+| The Shoal | New | The Brotherhood | New |
+|---|---|---|---|
+| Naku'shal | Lanes and mustering | Twisp | Brothers fight better in pairs |
+| Umalang Forest | Demoniacs, tunnels | Leavenworth | Snow, armed pickups |
+| Uraq Valley | Mud, Bolt Throwers | Grand Coulee | The US Army, fuel drums |
+| Ngalashuq Marshes | Tluwa allies | Snoqualmie Pass | Convoy raid |
+| Tlaqambara | Siege | Osoyoos | Canada, fog |
+| Night on the Wall | Defence | Kelowna | Flags, mortars |
+| Eastern Terraces | Flags | Spokane | Siege with the Kinfolk |
+| Qarum Range | Snow, lesser fleshwalkers | Fire on the Steading | Defence, bottle throwers |
+| Ushkal Massif | Greater Fleshwalker | Nelson | Blackroot allies, snipers |
+| Qarumbat | Temple Guard | Vancouver | Armoured vehicles |
+| The Sanctuary | Gul'iat | Revelstoke | Avalanches |
+| | | Banff | The Last Leopard |
 
 ## Lore turned into rules
 
 | From the book's world | In the game |
 |---|---|
 | Supernatural presence causes dread | Nearby enemies shoot worse and act slower |
-| Prayer is real but is not a spell | The Chaplain cancels dread and weakens demons. Sometimes one falters, unpredictably |
+| Prayer is real but is not a spell | It takes seconds to settle, then cancels dread and weakens demons. Sometimes one falters, unpredictably |
 | Demonic troops cooperate badly with ordinary ones | They unsettle their own side's soldiers too |
-| Lesser fleshwalkers are unstable | They lose health the longer they live |
-| The Tluwa number about 550 | Each Tluwa unit has a fixed number per battle |
-| The Tluwa have hunted fleshwalkers for generations | Long spears do heavy damage to large creatures, and dread affects them less |
-| Chesterton owns one railgun | One per battle |
-| Gul'iat is stable and clever | He changes lanes to find your troops |
+| Marsh warriors do not kill fleshwalkers alone | Their spears slow monsters and open them up for everyone else |
+| Blackroot's creatures are unstable | They surge, stop and fall apart faster |
+| Odinist fraternal solidarity | Brothers side by side do more damage |
 
-## Campaign
+## Progression
 
-Naku'shal, then Uraq Crossing and the Western Forest, then the Ngalashuq Marshes, where the Tluwa join. Tlaqambara is the first siege. Taking it triggers a night defence of Chesterton. Then the Eastern Terraces, the Qarum Range, the Ushkal Massif, Qarumbat and the Sanctuary.
-
-Losing a battle costs nothing but time, and you keep part of the gold.
+- Gold buys people, improvements and one very large, very expensive machine per campaign.
+- Each battle has three medals, worth extra gold the first time.
+- The almanac fills in as things are met.
+- Progress saves itself. There are also four save slots and a code for moving devices.
 
 ## Next
 
-- The other eight factions, starting with the war for the Rocky Mountains
-- A campaign as the Tluwa or Carnazial
+- Campaigns for Canada, the Tluwa or Carnazial
+- The European Federation, USPS-A, Deseret and the IMC
 - Two players on one keyboard, as in Warlords 2

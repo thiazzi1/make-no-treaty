@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Make No Treaty</title>
-<meta name="description" content="A lane-battle strategy game set in the world of Terror on Every Side. Land on Ngaruqal, hold the line and take the island region by region.">
+<meta name="description" content="A lane-battle strategy game set in the world of Terror on Every Side. Two campaigns, nine factions, skirmishes and an almanac.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10201f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,20 +16,26 @@
     <canvas id="titleArt"></canvas>
     <div class="titleBox">
       <h1>Make No Treaty</h1>
-      <p>Ngaruqal, 2094. A boatload of Catholics, an ancient demon and one railgun.</p>
+      <p>Two wars, one railgun, no refunds.</p>
+      <div id="camps"></div>
       <div id="titleBtns"></div>
     </div>
   </section>
   <section id="map" class="screen" hidden>
-    <header class="bar"><button id="toTitle" class="plain">Menu</button><span id="mapInfo"></span><button id="toShop">Stores <b id="mapGold"></b></button></header>
+    <header class="bar"><button id="mapMenu" class="plain">Menu</button><button id="toSave" class="plain">Save</button><span id="mapInfo"></span><button id="toShop">Shop <b id="mapGold"></b></button></header>
     <div class="mapWrap"><div id="chart"></div><aside id="mapSide"></aside></div>
   </section>
   <section id="shop" class="screen" hidden>
-    <header class="bar"><button id="shopBack" class="plain">Back to map</button><span>The Quartermaster's Stores</span><span class="gold" id="shopGold"></span></header>
+    <header class="bar"><button id="shopBack" class="plain">Map</button><span id="shopName"></span><span class="gold" id="shopGold"></span></header>
     <div id="shopBody"></div>
   </section>
   <section id="brief" class="screen board" hidden><article id="notice"></article></section>
   <section id="skirmish" class="screen board" hidden><article id="skBody"></article></section>
+  <section id="almanac" class="screen" hidden>
+    <header class="bar"><button id="almBack" class="plain">Back</button><span>The Almanac</span><span id="almCount"></span></header>
+    <nav id="almTabs" class="pick"></nav><div id="almBody"></div>
+  </section>
+  <section id="victory" class="screen" hidden><canvas id="vArt"></canvas><div id="vBody"></div></section>
   <section id="battle" class="screen" hidden>
     <header id="hud"><button id="pause" aria-label="Pause">II</button>
       <div id="barWrap"><div id="barFill"></div><i id="barMid"></i><span id="barTxt"></span></div>
@@ -40,6 +46,6 @@
   </section>
   <div id="veil" hidden><div id="dialog" role="dialog" aria-modal="true"></div></div>
 </main>
-<script src="js/data.js"></script><script src="js/sim.js"></script><script src="js/art.js"></script><script src="js/audio.js"></script><script src="js/game.js"></script>
+<script src="js/data.js"></script><script src="js/sim.js"></script><script src="js/art.js"></script><script src="js/art2.js"></script><script src="js/audio.js"></script><script src="js/screens.js"></script><script src="js/battle.js"></script>
 </body>
 </html>

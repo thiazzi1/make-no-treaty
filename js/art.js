@@ -30,12 +30,19 @@ function weapon(c, k, p) { // drawn from the grip, pointing right
   if (k === 'rail') { c.fillStyle = '#d5dde0'; c.fillRect(-15, -5, 26, 9); c.fillStyle = '#39464d'; c.fillRect(10, -5, 40, 2.6); c.fillRect(10, 0, 40, 2.6); c.fillStyle = '#7fe0ff'; for (let i = 0; i < 6; i++) c.fillRect(13 + i * 6, -2.4, 3, 2.2); line(c, [[24,3],[20,15]], 1.8, '#39464d'); line(c, [[24,3],[30,15]], 1.8, '#39464d'); }
   if (k === 'cross') { c.fillStyle = '#d8b25c'; c.fillRect(-1.6, -27, 3.2, 31); c.fillRect(-7, -20, 14, 3.2); }
   if (k === 'bow' || k === 'bigbow') { const r = k === 'bow' ? 15 : 20, d = p.draw * 9; c.strokeStyle = '#5b3a20'; c.lineWidth = k === 'bow' ? 2.4 : 3; c.beginPath(); c.moveTo(-3, -r); c.quadraticCurveTo(9, -r * .45, 5, 0); c.quadraticCurveTo(9, r * .45, -3, r); c.stroke(); line(c, [[-3,-r],[-3 - d,0],[-3,r]], .9, '#eee3c8'); if (p.draw > .1) { line(c, [[-3 - d,0],[17 - d * .4,0]], 1.5, '#dbc79c'); poly(c, [[21 - d * .4,0],[15 - d * .4,-2.6],[15 - d * .4,2.6]], '#cfd6d3'); } }
+  if (k === 'shotgun') { poly(c, [[-11,-1],[0,-2],[0,2],[-11,5]], wood); c.fillStyle = steel; c.fillRect(0, -3, 25, 2.4); c.fillRect(0, -.4, 24, 2.4); c.fillStyle = wood; c.fillRect(8, 1.4, 10, 3); }
+  if (k === 'sniper') { poly(c, [[-13,-1],[0,-2],[0,2],[-13,5]], '#4f5a48'); c.fillStyle = '#4f5a48'; c.fillRect(0, -1.6, 18, 3.6); c.fillStyle = steel; c.fillRect(2, -3, 40, 2); c.fillRect(38, -3.8, 5, 3.6); c.fillRect(0, -7.4, 14, 3.6); oval(c, 14, -5.6, 1.6, 2.2, '#9fd8ee'); line(c, [[20,1],[17,9]], 1.4, steel); }
+  if (k === 'launcher') { c.fillStyle = '#4f5a3c'; c.fillRect(-26, -7, 52, 7.4); c.fillStyle = '#6d7a52'; c.fillRect(-26, -7, 52, 2.2); poly(c, [[-26,-8],[-33,-11],[-33,4],[-26,1]], '#3a432c'); c.fillStyle = steel; c.fillRect(-2, 0, 3, 7); c.fillRect(8, -11, 4, 4); if (p.shoot < .3) { poly(c, [[44,-3.4],[34,-8],[26,-6],[26,-.6],[34,1.4]], '#a3392c'); } }
+  if (k === 'tool') { line(c, [[-20,0],[26,0]], 2.4, '#7a5a38'); for (const a of [-4, 0, 4]) line(c, [[26, a * .6],[38, a]], 1.6, '#8f9894'); line(c, [[26,-3],[26,3]], 2, '#8f9894'); }
+  if (k === 'staff') { line(c, [[0,-34],[0,22]], 2.6, '#4a3523'); oval(c, 0, -37, 4.6, 5.4, '#d9cbb0'); oval(c, -1.4, -37.6, 1.1, 1.4, '#1a1210'); oval(c, 1.8, -37.6, 1.1, 1.4, '#1a1210'); line(c, [[0,-28],[-6,-20]], 1.8, '#8c3a2f'); line(c, [[0,-28],[5,-19]], 1.8, '#c9a24b'); }
+  if (k === 'bottle') { c.fillStyle = '#5d8a5a'; c.fillRect(-2.6, -10, 5.2, 10); c.fillRect(-1.2, -14, 2.4, 5); oval(c, 0, -17, 2.4, 4, '#ff9a3d'); oval(c, 0, -16, 1.2, 2.2, '#ffe9a0'); }
   if (k === 'spear') { line(c, [[-20,0],[30,0]], 2.4, '#6b4527'); poly(c, [[43,0],[30,-4],[27,0],[30,4]], '#c5cfcc'); line(c, [[27,0],[25,7]], 2, '#c23b32'); }
   if (k === 'longspear') { line(c, [[-28,0],[42,0]], 3, '#5a3b22'); poly(c, [[60,0],[43,-5],[39,0],[43,5]], '#d3dcd9'); poly(c, [[43,-3],[34,-9],[40,-1]], '#d3dcd9'); poly(c, [[43,3],[34,9],[40,1]], '#d3dcd9'); line(c, [[36,0],[33,9]], 2, '#8aa05a'); }
   if (k === 'javelin') { line(c, [[-16,0],[20,0]], 2, '#6b4527'); poly(c, [[30,0],[20,-3],[20,3]], '#d3dcd9'); }
 }
 function limb(c, a, b, w, col, bend) { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; line(c, [a, [mx - dy / l * bend, my + dx / l * bend], b], w, col); }
 function man(c, o, p) {
+  if (o.big && !p.sized) { c.save(); c.scale(o.big, o.big); man(c, o, { ...p, sized:1 }); c.restore(); return; }
   const crouch = p.kneel * 7, hip = [0, -27 + crouch + Math.abs(Math.sin(p.walk)) * p.mv * -1.6], lean = p.lean, neck = [lean * 9 + 1, hip[1] - 21], sh = [neck[0] - .5, neck[1] + 4], w = o.wide || 0;
   const foot = i => { const a = p.walk + i * Math.PI; return p.mv ? [Math.sin(a) * 12, -Math.max(0, Math.cos(a)) * 7] : p.kneel ? [i ? -10 : 9, 0] : [i ? -6 : 6, 0]; };
   const leg = (i, col) => { const f = foot(i), h = [hip[0] + (i ? -2 : 2), hip[1]]; limb(c, h, [f[0], f[1] - 3], 7.5, col, p.kneel ? (i ? -5 : -6) : -2.6); line(c, [[f[0] - (h[0] - f[0]) * -.12, f[1] - o.bootH], [f[0], f[1] - 2.5], [f[0] + 4, f[1] - 2]], 5.6, i ? dk(o.boot) : o.boot); };
@@ -43,13 +50,16 @@ function man(c, o, p) {
   if (o.pack) { c.fillStyle = dk(o.pack, .15); c.beginPath(); c.roundRect(sh[0] - 15, sh[1] - 1, 10, 17, 3); c.fill(); }
   if (o.quiver) { c.save(); c.translate(sh[0] - 7, sh[1] + 6); c.rotate(-.5); c.fillStyle = '#5a3b22'; c.fillRect(-3, -8, 6, 18); for (let i = -2; i < 3; i += 2) line(c, [[i, -8],[i, -16]], 1.4, '#d3c39c'); c.restore(); }
   // weapon grip and arms
-  const g = o.gun, two = g !== 'cross' && g !== 'javelin', rec = p.shoot; let gx = sh[0] + 9 - rec * 3, gy = sh[1] + 5, ang = p.aim;
-  if (g === 'spear' || g === 'longspear') { gx = sh[0] + 5 + p.stab * 17; gy = sh[1] + 11; ang = p.mv && !p.stab ? -.22 : -.02; }
+  const g = o.gun, two = 1, rec = p.shoot; let gx = sh[0] + 9 - rec * 3, gy = sh[1] + 5, ang = p.aim;
+  if (g === 'spear' || g === 'longspear' || g === 'tool') { gx = sh[0] + 5 + p.stab * 17; gy = sh[1] + 11; ang = p.mv && !p.stab ? -.22 : -.02; }
   if (g === 'javelin') { gx = sh[0] - 7 + p.stab * 20; gy = sh[1] - 9 + p.stab * 7; ang = -.12; }
   if (g === 'bow' || g === 'bigbow') { gx = sh[0] + 14; gy = sh[1] + 1; ang = p.mv ? .5 : -.06; }
+  if (g === 'staff') { gx = sh[0] + 13 + p.stab * 6; gy = sh[1] + 9; ang = p.stab * .9; }
+  if (g === 'bottle') { gx = sh[0] - 4 + p.stab * 16; gy = sh[1] - 8 + p.stab * 4; ang = p.stab * .8 - .2; }
+  if (g === 'launcher') { gx = sh[0] + 3 - rec * 3; gy = sh[1] - 1; }
   if (g === 'cross') { gx = sh[0] + 12; gy = sh[1] - 2 - p.pray * 5; ang = .06; }
   const G = (x, y) => [gx + Math.cos(ang) * x - Math.sin(ang) * y, gy + Math.sin(ang) * x + Math.cos(ang) * y], sleeve = o.bare ? o.skin : o.coat;
-  const far = g === 'cross' ? [sh[0] + 9, sh[1] + 10] : g.includes('bow') ? G(0, 0) : g === 'javelin' ? [sh[0] + 11, sh[1] + 11] : G(g === 'mg' ? 6 : g.includes('spear') ? 14 : 13, 1.5);
+  const far = g === 'cross' ? [sh[0] + 9, sh[1] + 10] : g.includes('bow') ? G(0, 0) : g === 'javelin' || g === 'bottle' ? [sh[0] + 11, sh[1] + 11] : G(g === 'mg' ? 6 : g.includes('spear') || g === 'tool' ? 14 : g === 'staff' ? 0 : 13, 1.5);
   leg(1, dk(o.trous, .28)); limb(c, [sh[0] + 3, sh[1] + 1], far, 5.4, dk(sleeve, .28), 3);
   leg(0, o.trous);
   // torso
@@ -59,13 +69,16 @@ function man(c, o, p) {
   if (o.skirt) { const s = p.mv * Math.sin(p.walk) * 2.5, y = hip[1] + o.skirt; poly(c, [[hip[0] - 7 - w * .5, hip[1] - 1],[hip[0] + 7 + w * .5, hip[1] - 1],[hip[0] + 9 + s + p.mv * 1, y],[hip[0] - 9 + s - p.mv * 2, y]], o.coat); if (o.trim) line(c, [[hip[0] + 8.5 + s, y - 1],[hip[0] - 8.5 + s, y - 1]], 2, o.trim); }
   poly(c, [[T[0][0], T[0][1]],[T[0][0] + 5, T[0][1]],[hip[0] - 2, hip[1] + 2],[T[3][0], T[3][1]]], dk(o.coat, .22));
   line(c, [[hip[0] - 6.5, hip[1] - 1],[hip[0] + 6.5, hip[1] - 1]], 2.4, o.trim ? o.trim : dk(o.coat, .55));
+  if (o.plaid) for (let i = 0; i < 3; i++) { line(c, [[neck[0] - 5, neck[1] + 7 + i * 5],[neck[0] + 6, neck[1] + 7 + i * 5]], 1.2, o.plaid); line(c, [[neck[0] - 3 + i * 4, neck[1] + 4],[hip[0] - 3 + i * 4, hip[1]]], 1.2, o.plaid); }
+  if (o.runes) for (let i = 0; i < 3; i++) line(c, [[neck[0] - 1 + i * 3, neck[1] + 7 + i],[neck[0] + 1 + i * 3, neck[1] + 11 + i],[neck[0] - 1 + i * 3, neck[1] + 14 + i]], 1.2, o.coat === o.skin || o.bare ? '#7a3a2e' : '#8d8492');
+  if (o.belt2) line(c, [[neck[0] - 8, neck[1] + 4],[hip[0] + 8, hip[1] - 2]], 3, '#6b3f26');
   if (o.vest) { c.fillStyle = o.vest; c.beginPath(); c.roundRect(neck[0] - 5, neck[1] + 5, 12, 13, 2); c.fill(); c.fillStyle = lt(o.vest, .16); c.fillRect(neck[0] + 1, neck[1] + 11, 5, 5); c.fillRect(neck[0] - 4, neck[1] + 11, 4, 5); }
   if (o.stole) { line(c, [[neck[0] + 1, neck[1] + 3],[neck[0] + 3, hip[1] + 13]], 3.2, o.stole); oval(c, neck[0] + 3, hip[1] + 9, 1, 1.6, '#e8cf86'); }
   if (o.reeds) for (let i = 0; i < 4; i++) line(c, [[neck[0] - 5 + i * 1.5, neck[1] + 4],[neck[0] - 12 + i * 3, neck[1] - 6 + i * 2]], 1.3, '#a3a765');
   if (o.shield) { c.save(); c.translate(sh[0] + 11, sh[1] + 12); oval(c, 0, 0, 7, 14, dk(o.shield, .35)); oval(c, 1, 0, 5.8, 12.4, o.shield); line(c, [[1,-11],[1,11]], 1.4, o.trim); line(c, [[-3,-4],[1,-1],[5,-4]], 1.6, o.trim); line(c, [[-3,3],[1,6],[5,3]], 1.6, o.trim); c.restore(); }
   // head
   const h = [neck[0] + 2, neck[1] - 6]; line(c, [neck, [h[0] - .5, h[1] + 2]], 5, dk(o.skin, .2)); oval(c, h[0], h[1], 5.6, 6.4, o.skin); oval(c, h[0] - 2.6, h[1] + 1, 3, 5.2, dk(o.skin, .16));
-  poly(c, [[h[0] + 4.6, h[1] - 1.4],[h[0] + 7.4, h[1] + 1.6],[h[0] + 4.8, h[1] + 2]], o.skin); oval(c, h[0] + 3.1, h[1] - .8, .9, 1.1, '#1c1512');
+  poly(c, [[h[0] + 4.6, h[1] - 1.4],[h[0] + 7.4, h[1] + 1.6],[h[0] + 4.8, h[1] + 2]], o.skin); if (o.tat) poly(c, [[h[0] - 1.6, h[1] - 4],[h[0] + 5.2, h[1] - 3.4],[h[0] + 5.6, h[1] + (o.tat > 1 ? 3 : .8)],[h[0] + 2, h[1] + (o.tat > 1 ? 5 : 1.8)],[h[0] - 1.6, h[1] + 1.2]], '#1c1f26'); oval(c, h[0] + 3.1, h[1] - .8, .9, 1.1, o.tat ? '#e9ecea' : '#1c1512');
   if (o.beard) poly(c, [[h[0] - 3, h[1] + 2],[h[0] + 5.6, h[1] + 2.4],[h[0] + 4, h[1] + 8.4],[h[0] - 1, h[1] + 7]], o.beard);
   if (o.scarf) line(c, [[neck[0] - 4, neck[1] + 1],[neck[0] + 4, neck[1] + 2]], 4, o.scarf);
   if (o.collar) { c.fillStyle = '#f4f1e8'; c.fillRect(neck[0] - 1, neck[1] - .6, 5, 2.6); }
@@ -78,9 +91,16 @@ function man(c, o, p) {
   if (H === 'topknot') { c.fillStyle = hc; c.beginPath(); c.arc(x - 1, y - 1.4, 6.6, Math.PI * .85, Math.PI * 1.85); c.lineTo(x - 3, y + 3); c.fill(); oval(c, x - 5, y - 8, 3.2, 3, hc); line(c, [[x - 4, y - 3],[x + 5, y - 4]], 1.8, '#9fb06a'); }
   if (H === 'band') { c.fillStyle = '#201712'; c.beginPath(); c.arc(x - 1, y - 1, 6.7, Math.PI * .8, Math.PI * 1.85); c.lineTo(x - 3, y + 4); c.fill(); line(c, [[x - 6, y - 1.4],[x + 5, y - 3.8]], 2.2, hc); }
   if (H === 'crest') { poly(c, [[x - 7, y + 3],[x - 7, y - 5],[x + 2, y - 9],[x + 7, y - 2],[x + 2, y - 1],[x - 2, y + 3]], '#6b4527'); line(c, [[x - 6, y - 2],[x + 6, y - 3]], 1.6, hc); poly(c, [[x + 3, y - 8],[x - 3, y - 17],[x - 9, y - 14],[x - 11, y - 5],[x - 6, y - 5]], hc); line(c, [[x - 1, y - 9],[x - 6, y - 13]], 1.4, '#7a2f35'); }
+  if (H === 'longhair') { c.fillStyle = hc; c.beginPath(); c.moveTo(x + 4.6, y - 5); c.quadraticCurveTo(x - 1, y - 10.5, x - 7, y - 4); c.quadraticCurveTo(x - 10 - p.mv * 2, y + 6, x - 8 - p.mv * 4, y + 13); c.lineTo(x - 3 - p.mv * 2, y + 10); c.quadraticCurveTo(x - 3, y + 2, x - 1, y - 3); c.fill(); line(c, [[x - 5, y + 2],[x - 6 - p.mv * 3, y + 10]], 1, dk(hc)); }
+  if (H === 'ponytail') { c.fillStyle = hc; c.beginPath(); c.arc(x - 1, y - 1.4, 6.8, Math.PI * .85, Math.PI * 1.85); c.lineTo(x - 3, y + 3); c.fill(); line(c, [[x - 6, y - 3],[x - 11 - p.mv * 2, y + 1],[x - 11 - p.mv * 3, y + 9]], 3.8, hc); }
+  if (H === 'ballcap') { c.fillStyle = hc; c.beginPath(); c.arc(x - .6, y - 2, 6.8, Math.PI, 0); c.fill(); line(c, [[x + 1, y - 2.4],[x + 11, y - 1.6]], 2.4, dk(hc, .2)); poly(c, [[x - 6, y - 1],[x - 1, y - 1.6],[x - 3, y + 3],[x - 6, y + 3]], '#6e5138'); }
+  if (H === 'toque') { c.fillStyle = hc; c.beginPath(); c.arc(x - .6, y - 2.4, 7, Math.PI, 0); c.fill(); line(c, [[x - 7, y - 2],[x + 6, y - 2.6]], 3.2, lt(hc, .55)); oval(c, x - 2, y - 10, 2.6, 2.6, '#f4efe2'); }
+  if (H === 'cowl') { c.fillStyle = hc; c.beginPath(); c.moveTo(x + 6, y - 7); c.quadraticCurveTo(x - 4, y - 14, x - 10, y - 3); c.quadraticCurveTo(x - 11, y + 8, x - 9, y + 13); c.lineTo(x + 2, y + 9); c.quadraticCurveTo(x - 2, y + 1, x + 6, y - 7); c.fill(); }
+  if (H === 'shaved') { for (let i = 0; i < 3; i++) line(c, [[x - 4 + i * 2.6, y - 6 + (i === 1 ? -.6 : 0)],[x - 5 + i * 2.6, y - 2]], 1.1, '#2a2730'); }
+  if (o.patch) leaf(c, sh[0] - 3, sh[1] + 7, .3);
   // front arm + weapon
   c.save(); c.translate(gx, gy); c.rotate(ang); weapon(c, g, p); c.restore();
-  const near = g.includes('bow') ? (p.draw > .1 ? G(-4 - p.draw * 9, 0) : [sh[0] + 8, sh[1] + 9]) : g.includes('spear') ? G(-6, 0) : G(0, 2);
+  const near = g.includes('bow') ? (p.draw > .1 ? G(-4 - p.draw * 9, 0) : [sh[0] + 8, sh[1] + 9]) : g.includes('spear') || g === 'tool' ? G(-6, 0) : g === 'staff' ? [sh[0] + 4, sh[1] + 13] : G(0, 2);
   limb(c, [sh[0] - 3, sh[1] + 1], near, 5.8, sleeve, 4); oval(c, near[0], near[1], 2.6, 2.6, o.skin); oval(c, far[0], far[1], 2.4, 2.4, dk(o.skin, .15));
 }
 // ---------- things that are not people any more ----------
@@ -125,7 +145,7 @@ function greater(c, p) {
 }
 function guliat(c, p) {
   const o = { coat:'#8d6a4e', trous:'#4a3230', boot:'#33241d', bootH:12, skin:'#a87552', hat:'none', gun:'none', skirt:12, wide:5 }, b = Math.sin(p.walk * 2) * p.mv, st = p.stab;
-  c.save(); c.scale(1.95, 1.95); const hip = [0, -29 + b * .5], neck = [3, -53 + b * .5], S = Math.sin;
+  c.save(); c.scale(1.82, 1.82); const hip = [0, -29 + b * .5], neck = [3, -53 + b * .5], S = Math.sin;
   poly(c, [[neck[0], neck[1]],[-8, -48],[-19 - p.mv * 4, -8 + S(p.walk) * 2],[-6, -5],[2, -28]], '#5a1f28'); poly(c, [[-8, -48],[-19 - p.mv * 4, -8 + S(p.walk) * 2],[-13, -6]], '#34131a');
   const leg = (i, col) => { const a = p.walk + i * Math.PI, f = p.mv ? [S(a) * 12, -Math.max(0, Math.cos(a)) * 6] : [i ? -8 : 8, 0]; limb(c, [i ? -3 : 3, hip[1]], [f[0], f[1] - 4], 9, col, -2.4); line(c, [[f[0], f[1] - 11],[f[0], f[1] - 3],[f[0] + 5, f[1] - 2]], 6.6, i ? '#6a4a2c' : '#9a6f3f'); };
   leg(1, '#6d4a36'); limb(c, [neck[0] + 6, neck[1] + 6], [22 + st * 6, -36 + st * 3], 6, '#7a523a', 4); leg(0, o.skin);
@@ -133,7 +153,7 @@ function guliat(c, p) {
   poly(c, [[-9, hip[1] - 2],[9, hip[1] - 2],[11, hip[1] + 13],[2, hip[1] + 10],[-10, hip[1] + 13]], '#6b2630'); line(c, [[-9, hip[1] - 1],[9, hip[1] - 1]], 3, '#d2a254'); oval(c, 4, hip[1] - 1, 2.6, 2.6, '#efd9a0');
   const h = [neck[0] + 2, neck[1] - 6 + b * .4]; line(c, [neck, h], 7, '#8a5d42'); oval(c, h[0], h[1], 5.4, 6.6, o.skin); poly(c, [[h[0] + 4, h[1] - 1],[h[0] + 7, h[1] + 2],[h[0] + 4, h[1] + 2.4]], o.skin); line(c, [[h[0] + 1.4, h[1] - 2.6],[h[0] + 5, h[1] - 1.8]], 1.2, '#241511'); oval(c, h[0] + 3.4, h[1] - .6, .9, .8, '#f3e2b4'); poly(c, [[h[0] - 3, h[1] + 2.6],[h[0] + 5, h[1] + 3],[h[0] + 4, h[1] + 11],[h[0], h[1] + 9]], '#211613'); c.fillStyle = '#211613'; c.beginPath(); c.arc(h[0] - 1, h[1] - 1, 6.5, Math.PI * .8, Math.PI * 1.8); c.lineTo(h[0] - 7, h[1] + 12); c.fill(); line(c, [[h[0] - 6, h[1] - 2],[h[0] + 5, h[1] - 4]], 2.2, '#d2a254');
   oval(c, -5, -48, 7, 5.6, '#c08a45', -.3); oval(c, -5, -49, 4.6, 3, '#deb068', -.3);
-  c.save(); c.translate(17 + st * 8, -34 + st * 2); c.rotate(-1.05 + st * 1.75); line(c, [[-9, 0],[9, 0]], 2.8, '#3f2a1c'); poly(c, [[9, -4],[50, -6.5],[58, 0],[50, 5],[9, 4]], '#7d8a8b'); poly(c, [[9, 0],[56, 0],[50, 5],[9, 4]], '#4f5b5e'); for (let i = 0; i < 6; i++) poly(c, [[14 + i * 6, -4.6],[17 + i * 6, -8.4],[20 + i * 6, -5]], '#dfe5df'); c.restore();
+  c.save(); c.translate(15 + st * 15, -33 + st * 2); c.rotate(p.mv || st < .05 ? -.95 * (1 - st) - .04 : -.04); line(c, [[-34, 0],[34, 0]], 2.8, '#3f2a1c'); poly(c, [[60, 0],[42, -5.6],[33, 0],[42, 5.6]], '#93a0a0'); poly(c, [[60, 0],[33, 0],[42, 5.6]], '#66736f'); oval(c, 32, 0, 2.6, 3.4, '#d2a254'); line(c, [[30, 1],[28, 10]], 2.4, '#8c2f35'); line(c, [[27, 1],[23, 9]], 2, '#d2a254'); c.restore();
   limb(c, [-4, -45], [15 + st * 8, -33 + st * 2], 7, o.skin, 5); line(c, [[6 + st * 5, -33],[12 + st * 7, -33 + st]], 7, '#a9783f'); c.restore();
 }
 function bolter(c, p) {
@@ -150,9 +170,9 @@ function frame(id, kind, i, side, sc) {
   const key = id + kind + i + side + '|' + sc.toFixed(2); let f = frames.get(key); if (f) return f;
   const [w, h, ax] = BIG[id] || [104, 84, 38], W0 = w * sc, H0 = h * sc, a = mkc(W0, H0), c = a.getContext('2d');
   c.scale(sc, sc); c.translate(ax, h - 6);
-  const at = kind === 'a' ? [.15, .7, 1, .75, .4, .12][i] : 0, L = LOOK[id], ranged = L && /rifle|carbine|mg|rail|bow/.test(L.gun), m = UNITS[id].kind === 'M';
-  const p = { walk: kind === 'w' ? i / 10 * TAU : .6, mv: kind === 'w' ? 1 : 0, kneel: kind !== 'w' && m && ranged && id !== 'gunner' ? (/bow/.test(L.gun) ? 0 : 1) : 0, lean: kind === 'w' ? .55 : .3 + at * .2, shoot: ranged || id === 'bolter' ? at : 0, stab: ranged ? 0 : at, draw: kind === 'a' ? [0, 0, .2, .5, .8, 1][i] : kind === 's' ? 1 : 0, aim: kind === 'w' && m ? .32 : 0, pray: kind === 's' ? 1 : 0 };
-  if (id === 'demoniac') demoniac(c, p); else if (id === 'lesser') lesser(c, p); else if (id === 'greater') greater(c, p); else if (id === 'guliat') guliat(c, p); else if (id === 'bolter') bolter(c, p); else man(c, L, p);
+  const at = kind === 'a' ? [.15, .7, 1, .75, .4, .12][i] : 0, L = LOOK[id], ranged = L && /rifle|carbine|mg|rail|bow|shotgun|sniper|launcher/.test(L.gun), m = UNITS[id].kind === 'M';
+  const p = { walk: kind === 'w' ? i / 10 * TAU : .6, mv: kind === 'w' ? 1 : 0, kneel: kind !== 'w' && m && ranged && id !== 'gunner' ? (/bow/.test(L.gun) ? 0 : 1) : 0, lean: kind === 'w' ? .55 : .3 + at * .2, shoot: ranged || UNITS[id].shot && !L ? at : 0, stab: ranged ? 0 : at, draw: kind === 'a' ? [0, 0, .2, .5, .8, 1][i] : kind === 's' ? 1 : 0, aim: kind === 'w' && m ? .32 : 0, pray: kind === 's' ? 1 : 0 };
+  if (DRAW[id]) DRAW[id](c, p, W0, H0); else if (id === 'demoniac') demoniac(c, p); else if (id === 'lesser') lesser(c, p); else if (id === 'greater') greater(c, p); else if (id === 'guliat') guliat(c, p); else if (id === 'bolter') bolter(c, p); else man(c, L, p);
   // light from the upper left of the scene, whichever way the figure faces
   const lit = mkc(W0, H0), g = lit.getContext('2d'); if (side) { g.translate(W0, 0); g.scale(-1, 1); } g.drawImage(a, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
   const sil = mkc(W0, H0), s = sil.getContext('2d'); s.drawImage(lit, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = LIGHT.rim; s.fillRect(0, 0, W0, H0);
@@ -162,7 +182,7 @@ function frame(id, kind, i, side, sc) {
   const out = mkc(W0, H0), q = out.getContext('2d'), e = Math.max(.8, 1.1 * sc); q.globalAlpha = .85; for (const [x, y] of [[e,0],[-e,0],[0,e],[0,-e]]) q.drawImage(sil, x, y); q.globalAlpha = 1; q.drawImage(lit, 0, 0);
   f = { c:out, ax:(side ? w - ax : ax) * sc, ay:(h - 6) * sc }; frames.set(key, f); return f;
 }
-function portrait(id, size) { const keep = LIGHT; LIGHT = { rim:'#fff1cf', shade:'#122226', a:.12 }; const [w, h, ax] = BIG[id] || [104, 84, 38], z = size * 2, box = { greater:150, guliat:150, lesser:98, bolter:84 }[id] || 66, sc = z / box, saved = frames.size, f = frame(id, 's', 0, 0, sc + .001); LIGHT = keep; const c = mkc(z, z), g = c.getContext('2d'), cx = { greater:12, guliat:14, lesser:8, bolter:-2, railgun:12 }[id] || 5; g.drawImage(f.c, z / 2 - f.ax - cx * sc, z * .97 - f.ay); return c.toDataURL(); }
+function portrait(id, size) { const keep = LIGHT; LIGHT = { rim:'#fff1cf', shade:'#122226', a:.12 }; const [w, h, ax] = BIG[id] || [104, 84, 38], z = size * 2, box = { greater:150, guliat:150, lesser:98, bolter:84, brgreater:160, brlesser:98, tank:190, leopard:196, truck:190, lav:176, ifv:176, humvee:150, pickup:150, tractor:150, rider:118, mortar:78, berserker:82, shaman:86, priest:78, elite:74 }[id] || 66, sc = z / box, saved = frames.size, f = frame(id, 's', 0, 0, sc + .001); LIGHT = keep; const c = mkc(z, z), g = c.getContext('2d'), cx = { greater:12, guliat:14, lesser:8, bolter:-2, railgun:12, tank:10, leopard:10, truck:0, humvee:2, pickup:2, tractor:4, rider:6, lav:0, ifv:0, brgreater:4 }[id] ?? 5; g.drawImage(f.c, z / 2 - f.ax - cx * sc, z * .97 - f.ay); return c.toDataURL(); }
 
 // ---------- places ----------
 const SCENES = {
@@ -184,7 +204,7 @@ function feature(c, w, hz, S, r) {
   const H = hz, lit = '#ffd27a', dark = S.tree, k = Math.min(w, 900) / 900 + .25;
   const box = (x, y, a, b, col) => { c.fillStyle = col; c.fillRect(x, y - b, a, b); };
   const hut = (x, s, wall, roof, win) => { box(x, H, 40 * s, 22 * s, wall); poly(c, [[x - 5 * s, H - 21 * s],[x + 20 * s, H - 42 * s],[x + 45 * s, H - 21 * s]], roof); if (win) { box(x + 8 * s, H - 7 * s, 6 * s, 8 * s, lit); box(x + 24 * s, H - 7 * s, 6 * s, 8 * s, lit); } };
-  const F = S.feat;
+  const F = S.feat; if (typeof FEAT2 !== 'undefined') FEAT2(c, w, H, S, k, box);
   if (F === 'port') { c.fillStyle = '#7fa5a8'; c.fillRect(0, H - 16 * k, w, 18 * k); for (let i = 0; i < 9; i++) line(c, [[r() * w, H - r() * 13 * k],[r() * w * .1 + r() * w, H - r() * 13 * k]], 1, 'rgba(255,255,255,.18)'); for (let i = 0; i < 6; i++) { const x = w * (.05 + i * .07); box(x, H, 16 * k, (18 + r() * 34) * k, mixc('#8a8370', dark, .25 + r() * .2)); } line(c, [[w * .56, H],[w * .6, H - 62 * k]], 3 * k, dark); line(c, [[w * .575, H - 22 * k],[w * .66, H - 42 * k]], 2, dark); poly(c, [[w * .5, H],[w * .52, H - 13 * k],[w * .7, H - 10 * k],[w * .68, H]], mixc(dark, '#5a4030', .5)); }
   if (F === 'river') { c.fillStyle = '#9cc4c6'; c.beginPath(); c.moveTo(w * .52, H - 26 * k); c.quadraticCurveTo(w * .66, H - 12 * k, w * .5, H + 2); c.lineTo(w * .84, H + 2); c.quadraticCurveTo(w * .7, H - 14 * k, w * .56, H - 26 * k); c.fill(); box(w * .42, H - 12 * k, w * .42, 5 * k, '#6d5538'); for (let i = 0; i < 7; i++) box(w * (.43 + i * .065), H, 4 * k, 24 * k, '#5a452d'); hut(w * .1, k, '#8b7a58', '#6a4b33'); hut(w * .17, k * 1.2, '#9a8862', '#75533a'); }
   if (F === 'marsh') { for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(214,222,196,.5)'; c.beginPath(); c.ellipse(w * (.12 + i * .26), H - 5 * k, w * .13, 5 * k, 0, 0, TAU); c.fill(); } for (let i = 0; i < 3; i++) { const x = w * (.2 + i * .27); for (let j = 0; j < 4; j++) line(c, [[x + j * 11 * k, H],[x + j * 11 * k, H - 22 * k]], 2 * k, '#4a4430'); c.fillStyle = '#6e6540'; c.beginPath(); c.moveTo(x - 8 * k, H - 20 * k); c.quadraticCurveTo(x + 17 * k, H - 66 * k, x + 42 * k, H - 20 * k); c.fill(); } }
@@ -195,7 +215,7 @@ function feature(c, w, hz, S, r) {
   if (F === 'idols') for (const [x, s] of [[.16, 1],[.5, 1.5],[.82, 1.1]]) { const X = w * x, z = s * k; poly(c, [[X - 16 * z, H],[X - 12 * z, H - 62 * z],[X + 12 * z, H - 62 * z],[X + 16 * z, H]], '#3a3038'); box(X - 15 * z, H - 58 * z, 30 * z, 7 * z, '#50414a'); oval(c, X - 5 * z, H - 45 * z, 3 * z, 4 * z, '#ff8a4a'); oval(c, X + 5 * z, H - 45 * z, 3 * z, 4 * z, '#ff8a4a'); poly(c, [[X - 9 * z, H - 32 * z],[X + 9 * z, H - 32 * z],[X + 6 * z, H - 18 * z],[X - 6 * z, H - 18 * z]], '#1a1318'); line(c, [[X - 9 * z, H - 64 * z],[X - 20 * z, H - 86 * z]], 4 * z, '#3a3038'); line(c, [[X + 9 * z, H - 64 * z],[X + 20 * z, H - 86 * z]], 4 * z, '#3a3038'); }
   if (F === 'door') { const X = w * .5; poly(c, [[X - 100 * k, H],[X - 74 * k, H - 128 * k],[X + 74 * k, H - 128 * k],[X + 100 * k, H]], '#263032'); poly(c, [[X - 52 * k, H],[X - 40 * k, H - 100 * k],[X + 40 * k, H - 100 * k],[X + 52 * k, H]], '#070b0c'); const g = c.createRadialGradient(X, H - 30 * k, 2, X, H - 30 * k, 60 * k); g.addColorStop(0, 'rgba(230,190,95,.55)'); g.addColorStop(1, 'rgba(230,190,95,0)'); c.fillStyle = g; c.fillRect(X - 52 * k, H - 100 * k, 104 * k, 100 * k); for (let i = -1; i < 2; i += 2) for (let j = 0; j < 5; j++) oval(c, X + i * (62 + j * 4) * k, H - (108 - j * 22) * k, 4 * k, 5 * k, '#4d5a57'); }
 }
-function drawScene(w, h, hz, laneH, key, dpr) {
+function drawScene(w, h, hz, laneH, key, dpr, ground = {}) {
   const S = SCENES[key], cv = mkc(w * dpr, h * dpr), c = cv.getContext('2d'), r = rng(key.length * 977 + key.charCodeAt(0) * 31); c.scale(dpr, dpr);
   let g = c.createLinearGradient(0, 0, 0, hz); S.sky.forEach((k, i) => g.addColorStop(i / 2, k)); c.fillStyle = g; c.fillRect(0, 0, w, hz + 2);
   if (S.moon) for (let i = 0; i < 60; i++) { c.globalAlpha = r(); c.fillStyle = '#fff'; c.fillRect(r() * w, r() * hz * .7, 1.2, 1.2); } c.globalAlpha = 1;
@@ -203,7 +223,7 @@ function drawScene(w, h, hz, laneH, key, dpr) {
   const fog = (y, t, a) => { const f = c.createLinearGradient(0, y - t, 0, y + t); f.addColorStop(0, S.sky[2] + '00'); f.addColorStop(.6, S.sky[2] + Math.round(a * 255).toString(16).padStart(2, '0')); f.addColorStop(1, S.sky[2] + '00'); c.fillStyle = f; c.fillRect(0, y - t, w, t * 2); };
   ridge(c, w, hz * .62, hz * .3, S.hills[0], r); fog(hz * .75, hz * .25, .45); ridge(c, w, hz * .8, hz * .2, S.hills[1], r); fog(hz * .92, hz * .18, .35);
   ridge(c, w, hz * .95, hz * .11, S.hills[2], r); feature(c, w, hz, S, r);
-  if (!['peaks','terrace','door','city'].includes(S.feat)) for (let i = 0, n = S.feat === 'pines' ? 70 : 26; i < n; i++) { const x = r() * w; if (S.feat !== 'pines' && x > w * .18 && x < w * .86 && r() < .8) continue; pine(c, x, hz + 2, hz * (.2 + r() * (S.feat === 'pines' ? .75 : .32)), mixc(S.tree, S.hills[1], r() * .45)); }
+  if (!S.nopine && !['peaks','terrace','door','city','slope','banff'].includes(S.feat)) for (let i = 0, n = S.feat === 'pines' ? 70 : 26; i < n; i++) { const x = r() * w; if (S.feat !== 'pines' && x > w * .18 && x < w * .86 && r() < .8) continue; pine(c, x, hz + 2, hz * (.2 + r() * (S.feat === 'pines' ? .75 : .32)), mixc(S.tree, S.hills[1], r() * .45)); }
   fog(hz, hz * .16, S.fog || .25);
   g = c.createLinearGradient(0, hz, 0, h); g.addColorStop(0, lt(S.ground[0], .12)); g.addColorStop(.25, S.ground[0]); g.addColorStop(1, S.ground[1]); c.fillStyle = g; c.fillRect(0, hz, w, h - hz);
   for (let l = 0; l < 5; l++) { // a trodden path along each lane
@@ -211,6 +231,7 @@ function drawScene(w, h, hz, laneH, key, dpr) {
     line(c, [[0, hz + laneH * (l + 1)],[w, hz + laneH * (l + 1)]], 1, 'rgba(0,0,0,.07)');
     for (let i = 0; i < w / 13; i++) { const x = r() * w, yy = hz + laneH * (l + r()), z = .6 + laneH / 90; if (Math.abs(yy - y) < laneH * .1) continue; const q = r(); if (S.snow) oval(c, x, yy, 7 * z * r(), 1.6 * z, q > .5 ? '#eef2f0' : '#aab7b8'); else if (q < .62) for (let k = -1; k < 2; k++) line(c, [[x, yy],[x + k * 3 * z, yy - (4 + r() * 5) * z]], 1.1, q < .3 ? lt(S.ground[0], .18) : dk(S.ground[1], .22)); else if (q < .8) { oval(c, x, yy, (2 + r() * 3) * z, 1.8 * z, dk(S.ground[1], .16)); oval(c, x - .6, yy - .8, 2 * z, 1 * z, lt(S.dirt, .2)); } else if (S.feat === 'marsh') { oval(c, x, yy, 17 * z, 3 * z, 'rgba(186,203,190,.38)'); } }
   }
+  if (ground.mud) for (const l of ground.mud) { const y = hz + laneH * l; c.fillStyle = 'rgba(58,44,28,.5)'; c.beginPath(); c.moveTo(0, y + 4); for (let x = 0; x <= w; x += 30) c.lineTo(x, y + 3 + r() * 6); c.lineTo(w, y + laneH - 3); for (let x = w; x >= 0; x -= 30) c.lineTo(x, y + laneH - 2 - r() * 6); c.fill(); for (let i = 0; i < w / 40; i++) { const x = r() * w, yy = y + laneH * (.15 + r() * .75), z = 9 + r() * 20; oval(c, x, yy, z, z * .2, 'rgba(158,176,172,.5)'); oval(c, x - z * .2, yy - 1, z * .5, z * .07, 'rgba(235,244,240,.55)'); } }
   g = c.createRadialGradient(w / 2, h * .55, Math.min(w, h) * .35, w / 2, h * .55, Math.max(w, h) * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(4,12,14,.42)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
   return cv;
 }
@@ -223,6 +244,7 @@ function drawCover(c, k, x, y, s, S) {
   if (k === 'rock') { poly(c, [[-22,0],[-19,-13],[-8,-22],[7,-20],[18,-11],[22,0]], o); poly(c, [[-20,-1],[-17,-12],[-7,-20],[6,-18],[16,-10],[20,-1]], mixc('#8a8d86', S.hills[2], .35)); poly(c, [[-17,-12],[-7,-20],[6,-18],[-2,-11]], S.snow ? '#f2f6f5' : mixc('#b4b5a6', S.hills[1], .2)); }
   if (k === 'log') { line(c, [[-23,-7],[21,-8]], 16, o); line(c, [[-23,-7],[21,-8]], 13.6, '#5f4630'); line(c, [[-22,-11],[19,-12]], 3, '#6f8a4a'); oval(c, 22, -8, 4.4, 6.6, '#b8935f'); oval(c, 22, -8, 2.2, 3.6, '#8a683e'); line(c, [[-8,-13],[-13,-24]], 3.4, '#5f4630'); }
   if (k === 'tree') { poly(c, [[-14,1],[-8,-8],[-8,-58],[8,-58],[8,-8],[15,1]], o); poly(c, [[-11,0],[-6.6,-8],[-6.6,-57],[6.6,-57],[6.6,-8],[12,0]], '#4f3f30'); poly(c, [[-11,0],[-6.6,-8],[-6.6,-57],[-2,-57],[-2,-6]], '#76604a'); for (const [a, b] of [[4,-40],[-5,-30],[3,-22]]) line(c, [[a,b],[a + 2,b + 7]], 1.4, '#33281f'); }
+  if (k === 'drums') { for (const [a, b] of [[-15,0],[13,0],[-1,2]]) { oval(c, a, b - 1, 9, 3.4, o); c.fillStyle = o; c.fillRect(a - 9, b - 25, 18, 24); c.fillStyle = '#b5382c'; c.fillRect(a - 7.6, b - 24, 15.2, 22); c.fillStyle = '#d9614f'; c.fillRect(a - 7.6, b - 24, 4, 22); c.fillStyle = '#7f241c'; c.fillRect(a - 7.6, b - 17, 15.2, 1.6); c.fillRect(a - 7.6, b - 9, 15.2, 1.6); oval(c, a, b - 24, 7.6, 2.8, '#cf5444'); } poly(c, [[-1,-19],[4,-10],[-6,-10]], '#f1c84b'); }
   if (k === 'reeds') { const r = rng(9); for (let i = 0; i < 18; i++) { const a = -21 + i * 2.5, h = 22 + r() * 17; line(c, [[a, 0],[a + 3 + r() * 4, -h]], 2, i % 3 ? '#7e8248' : '#a7a45e'); if (i % 4 === 1) line(c, [[a + 3, -h + 2],[a + 4.4, -h - 5]], 3.4, '#6b4527'); } }
   if (k === 'pillar') { c.fillStyle = o; c.fillRect(-12, -44, 24, 45); c.fillStyle = '#6a6e64'; c.fillRect(-10, -42, 20, 42); c.fillStyle = '#8d8f7f'; c.fillRect(-10, -42, 6, 42); c.fillStyle = o; for (let i = 0; i < 4; i++) c.fillRect(-10, -34 + i * 10, 20, 1.4); poly(c, [[-14,-42],[-9,-50],[3,-46],[14,-42]], '#7c8073'); c.fillStyle = '#6a6e64'; c.fillRect(-14, -5, 28, 5); }
   c.restore();

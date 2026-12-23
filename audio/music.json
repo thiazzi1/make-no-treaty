@@ -111,5 +111,55 @@
   "loopStart": 0,
   "loopEnd": 11.66667,
   "bpm": 72.0
+ },
+ {
+  "id": "battle-brotherhood",
+  "title": "Brothers, Rejoice",
+  "use": "Odinist battles",
+  "files": {
+   "base": "battle-brotherhood.mp3",
+   "intense": "battle-brotherhood-intense.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 45.96429,
+  "bpm": 126.0
+ },
+ {
+  "id": "battle-dominion",
+  "title": "Dug In",
+  "use": "Battles against the Canadian and US armies",
+  "files": {
+   "base": "battle-dominion.mp3",
+   "intense": "battle-dominion-intense.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 51.67857,
+  "bpm": 112.0
+ },
+ {
+  "id": "map-cascadia",
+  "title": "Smoke Over the Cascades",
+  "use": "Cascadia campaign map",
+  "files": {
+   "base": "map-cascadia.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 51.15909,
+  "bpm": 66.0
+ },
+ {
+  "id": "victory-parade",
+  "title": "Bunting",
+  "use": "Victory screen",
+  "files": {
+   "base": "victory-parade.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 28.07608,
+  "bpm": 138.0
  }
 ]
