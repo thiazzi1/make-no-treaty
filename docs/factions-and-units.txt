@@ -1,0 +1,232 @@
+Terror on Every Side — Factions and Units
+
+Terror on Every Side lends itself particularly well to this sort of game because of the enormous disparities in technology, military culture, resources and supernatural capabilities between factions. The game would emphasise asymmetric faction design, rather than giving everyone functionally identical riflemen, snipers and heavy infantry.
+
+Some factions excel at establishing an almost impenetrable firing line, others at overwhelming defenders through relentless assaults, and others at deploying exceptionally powerful but expensive individual units.
+
+The following unit rosters, equipment allocations and special abilities are proposed game designs rather than necessarily established setting canon.
+
+Fundamental unit behaviours
+
+Unit type	Behaviour
+Assault (A)	Continually advances, attacking enemies in range without voluntarily stopping to take cover.
+Marksman (M)	Advances between cover positions, sheltering and firing when enemies are ahead. Receives reduced ranged damage while sheltered.
+
+Marksman is a behavioural category rather than necessarily referring to precision shooters. Machine gunners, archers and mortar crews can all qualify.
+
+Main factions
+
+1. Cascadian Odinist Rite
+
+Playstyle: Aggressive, resilient infantry with excellent individual combat capabilities. Particularly dangerous once they close the distance.
+
+Aesthetic: Black thermals, facial tattoos, beards, runic scarification, modern military equipment and occasional animal-hide garments. More frightening paramilitaries than fantasy Vikings.
+
+Unit	Type	Description
+Junior Brother	A	Relatively inexpensive rifleman with good speed and close-combat ability.
+Sworn Brother	M	Experienced warrior with a battle rifle, good accuracy and considerable durability.
+Berserker	A	Heavily muscled shock warrior with a combat shotgun and axe. Extremely dangerous at close quarters.
+Esoteric Shaman	A	Rare, demonically empowered warrior with exceptional strength and an unsettling presence that reduces nearby enemy accuracy.
+
+Faction strength: Assault infantry.
+
+Faction weakness: Expensive experienced warriors and comparatively limited long-range firepower.
+
+2. West Coast Kinfolk — Expeditionary Volunteers
+
+Playstyle: Versatile, technologically capable infantry with excellent supporting fire. Less individually formidable than their Odinist allies but better equipped and more economical.
+
+Aesthetic: Slate-grey and teal combat uniforms, contemporary tactical equipment, mixed-sex personnel and three-circle Kinfolk insignia.
+
+Unit	Type	Description
+Expeditionary Volunteer	A	Affordable, lightly armoured rifleman with respectable mobility.
+Volunteer Sharpshooter	M	Well-equipped precision rifleman with advanced optics.
+Automatic Rifleman	M	High sustained damage and the ability to suppress advancing infantry.
+Infantry Fighting Vehicle	A	Armoured vehicle with an autocannon, particularly effective against groups of infantry.
+
+Faction strength: Combined-arms warfare.
+
+Faction weakness: Ordinary infantry are relatively vulnerable when caught outside cover.
+
+3. European Federation
+
+Playstyle: Expensive, technologically superior units with exceptional armour and precision firepower.
+
+Aesthetic: Immaculate uniforms, advanced composite armour, sophisticated optics and monumental European federal insignia.
+
+Unit	Type	Description
+Federal Rifleman	M	Professional soldier with advanced conventional rifle and excellent body armour.
+Grenadier	A	Mobile infantryman with a grenade launcher whose explosive attacks partly negate cover protection.
+Railgun Specialist	M	Expensive marksman with devastating armour penetration but a slow firing rate.
+Heavy Assault Trooper	A	Infantryman in near-full-body advanced armour, carrying a powerful automatic weapon. Extremely difficult to kill with ordinary small arms.
+
+Faction strength: Elite units and armour penetration.
+
+Faction weakness: High costs and long deployment cooldowns.
+
+The EF represents the technological ceiling of the setting, without making every ordinary soldier a walking tank or giving everyone a railgun.
+
+4. Canadian Armed Forces
+
+Playstyle: Defensive excellence, with an emphasis on establishing strong firing positions before making measured advances.
+
+Aesthetic: Green and brown camouflage, cold-weather clothing, maple leaf insignia and practical field equipment.
+
+Unit	Type	Description
+Reservist	M	Economical defensive rifleman, particularly effective when sheltered.
+Light Infantryman	A	Mobile, experienced soldier accustomed to fighting in difficult terrain.
+Scout Sniper	M	Exceptional range and accuracy, but a relatively slow attack rate.
+Mortar Team	M	Fires explosive projectiles over intervening cover, excellent against entrenched infantry.
+
+Faction strength: Defensive positions and long-range engagements.
+
+Faction weakness: Few units capable of absorbing heavy damage during a breakthrough.
+
+5. USPS-A Security Division
+
+Playstyle: Highly professional, expensive and efficient. Best at deploying small numbers of extremely capable units.
+
+Aesthetic: Corporate blue and grey uniforms, immaculate equipment, arrow-and-eagle insignia and armoured commercial vehicles.
+
+Unit	Type	Description
+Security Officer	M	Well-equipped corporate guard with a carbine and good defensive capabilities.
+Interdiction Operative	A	Professional rapid-response infantryman with high accuracy while moving.
+Heavy Weapons Contractor	M	Specialist with an anti-materiel rifle, particularly effective against armoured targets.
+Armoured Response Vehicle	A	Heavily protected wheeled vehicle with a turret-mounted automatic weapon.
+
+Faction strength: Excellent all-round unit quality.
+
+Faction weakness: Prohibitively expensive to deploy in large numbers.
+
+USPS-A is reassuringly formidable to fight alongside and deeply unpleasant to fight against. Its established reputation for punitive military action is one of the foundations of its commercial power.
+
+6. Deseret
+
+Playstyle: Economical citizen-soldiers supplemented by capable veterans and military specialists.
+
+Aesthetic: Civilian outdoor clothing mixed with American military surplus, desert camouflage, beehive insignia and practical hunting equipment.
+
+Unit	Type	Description
+Militiaman	M	Cheap citizen-soldier with a civilian rifle.
+State Guardsman	A	Better-trained militia regular equipped with military surplus.
+Mountain Rifleman	M	Highly accurate long-range shooter with excellent use of cover.
+Armoured Guardsman	A	Heavily equipped veteran with a light machine gun and substantial body armour.
+
+Faction strength: Cost-effective defensive infantry.
+
+Faction weakness: Limited heavy weapons and poor ability to defeat the most heavily armoured enemies.
+
+Nawe’s Shoal factions
+
+7. Chesterton
+
+Playstyle: Stubborn, defensive and particularly effective against supernatural enemies. Limited resources mean that ordinary soldiers are precious.
+
+Aesthetic: British military surplus, civilian outdoor clothing, improvised armour, muted colours and small Christian devotional objects.
+
+Unit	Type	Description
+Town Militiaman	M	Armed civilian with modest combat proficiency and inexpensive deployment cost.
+Expeditionary Soldier	A	Experienced soldier with modern military equipment and good all-round performance.
+Heavy Gunner	M	Well-trained machine gunner capable of devastating advancing infantry and lesser supernatural creatures.
+Chaplain	M	Unarmed supporting unit whose prayers reduce supernatural debuffs affecting nearby friendly units and weaken certain demonic enemies at close range.
+
+Faction strength: Defence and resistance to supernatural enemies.
+
+Faction weakness: Limited offensive options and no armoured vehicles.
+
+The chaplain is exceptionally useful against demonic enemies but almost useless against a conventional army. He is not a generic fantasy healer or wizard.
+
+8. Kingdom of Carnazial
+
+Playstyle: Cheap archaically equipped infantry supported by immensely dangerous supernatural shock units.
+
+Aesthetic: Woven garments, carved wooden and bone ornaments, dark ritual markings, elaborate archaic weaponry and grotesque supernatural anatomy.
+
+Unit	Type	Description
+Levy Archer	M	Very inexpensive archer with limited range and poor effectiveness against armour.
+Professional Warrior	A	Fast, courageous human warrior armed with spear and shield. Much more capable than the levy.
+Demoniac	A	Preternaturally fast and resilient possessed warrior with devastating melee attacks.
+Greater Fleshwalker	A	Huge, grotesque creature with tremendous health, powerful attacks and an aura that impairs nearby human enemies.
+
+Faction strength: Overwhelming supernatural assaults.
+
+Faction weakness: Ordinary troops are vulnerable to modern firearms, while supernatural units are susceptible to spiritual opposition.
+
+The distinction between ordinary warriors, demoniacs and fleshwalkers is visually and mechanically substantial.
+
+Gul’iat is reserved for a campaign boss or exceptional scripted unit rather than something that can be repeatedly purchased.
+
+9. Tluwa — The Marsh People
+
+Playstyle: Evasive, inexpensive skirmishers who excel at slowing down and defeating individually superior enemies.
+
+Aesthetic: Weathered clothing, woven reeds, leather, dark green and brown fabrics, finely crafted archaic weapons and minimal ornamentation.
+
+Unit	Type	Description
+Marsh Archer	M	Inexpensive hunter who gains unusually good protection from cover.
+Javelin Warrior	A	Fast-moving skirmisher who throws javelins before engaging in melee.
+Veteran Hunter	M	Experienced warrior using powerful bows and barbed projectiles that slow enemies.
+Fleshwalker Hunter	A	Exceptionally brave specialist with a heavy barbed spear, dealing bonus damage and slowing large supernatural creatures.
+
+Faction strength: Cost efficiency, mobility and enemy slowing.
+
+Faction weakness: Low health and poor performance against modern armoured units.
+
+Unlike Chesterton’s spiritual resistance, the marsh people’s advantages primarily reflect generations of practical experience fighting supernatural opponents.
+
+Other factions
+
+10. International Mining Confederation
+
+Playstyle: A stark division between inexpensive local auxiliaries and extremely well-equipped corporate mercenaries.
+
+Aesthetic: Dusty tropical uniforms, mining corporation insignia, colonial security equipment and repurposed industrial machinery.
+
+Unit	Type	Description
+Local Auxiliary	A	Extremely cheap, poorly protected rifleman.
+Security Contractor	M	Experienced mercenary with good imported weapons and armour.
+Pacification Trooper	A	Heavily armoured contractor with a shotgun and grenade launcher.
+Armoured Security Vehicle	A	Slow, rugged armoured vehicle with a heavy automatic weapon.
+
+Faction strength: Cheap manpower combined with powerful elite units.
+
+Faction weakness: Little middle ground between inexpensive auxiliaries and costly professionals.
+
+This reflects the IMC’s dependence on armed contractors, local warlords and extractive corporate rule.
+
+11. Blackroot Brotherhood
+
+Playstyle: A secret, unlockable supernatural faction. Extremely dangerous but expensive, with very little conventional ranged capability.
+
+Aesthetic: Emaciated shamans, elaborate tattoos, blackened ritual garments and unnatural combinations of human and animal anatomy.
+
+Unit	Type	Description
+Blackroot Devotee	M	Fanatical but conventionally armed Odinist warrior.
+Possessed Brother	A	Abnormally strong warrior who charges enemies with little regard for injury.
+Lesser Fleshwalker	A	Extremely fast, physically unstable supernatural predator with powerful melee attacks.
+Greater Fleshwalker	A	Massive experimental creature with exceptional durability and a debilitating psychological aura.
+
+Faction strength: Supernatural shock assaults.
+
+Faction weakness: Expensive units, poor ranged capabilities and vulnerability to spiritual opposition.
+
+Blackroot is clearly distinguished from mainstream Odinism. Its supernatural achievements are exceptional, not a normal component of every Cascadian military formation.
+
+Faction comparison
+
+Faction	Affordability	Offensive power	Defensive power	Mobility	Speciality
+Cascadian Odinists	Medium	Very high	Medium	High	Shock infantry
+West Coast Kinfolk	High	High	High	Medium	Versatility
+European Federation	Low	Very high	Very high	Medium	Technology
+Canada	Medium	Medium	Very high	Medium	Defensive firepower
+USPS-A	Low	High	High	High	Professionalism
+Deseret	High	Low	High	Medium	Economical defence
+Chesterton	Medium	Low	High	Medium	Spiritual protection
+Carnazial	High*	Very high	Low	High	Supernatural creatures
+Tluwa	Very high	Low	High	Very high	Skirmishing
+IMC	High*	High	Medium	Medium	Unequal unit quality
+Blackroot	Low	Very high	Low	High	Supernatural horror
+
+Cheap basic units, exceptionally expensive elite units.
+
+Total: 11 playable factions and 44 units.

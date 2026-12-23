@@ -1,0 +1,115 @@
+[
+ {
+  "id": "map-low-tide",
+  "title": "The Shoal at Low Tide",
+  "use": "Title screen and campaign map",
+  "files": {
+   "base": "map-low-tide.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 53.58333,
+  "bpm": 72.0
+ },
+ {
+  "id": "shop-requisitions",
+  "title": "Requisitions",
+  "use": "Shop, unit screen and briefings",
+  "files": {
+   "base": "shop-requisitions.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 38.65,
+  "bpm": 100.0
+ },
+ {
+  "id": "battle-hold-the-line",
+  "title": "Hold the Line",
+  "use": "Chesterton field battles",
+  "files": {
+   "base": "battle-hold-the-line.mp3",
+   "intense": "battle-hold-the-line-intense.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 53.58333,
+  "bpm": 108.0
+ },
+ {
+  "id": "battle-reeds-move",
+  "title": "The Reeds Move",
+  "use": "Battles against the Tluwa",
+  "files": {
+   "base": "battle-reeds-move.mp3",
+   "intense": "battle-reeds-move-intense.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 40.25,
+  "bpm": 288.0
+ },
+ {
+  "id": "battle-carnazial-levy",
+  "title": "The Carnazial Levy",
+  "use": "Battles against Carnazial",
+  "files": {
+   "base": "battle-carnazial-levy.mp3",
+   "intense": "battle-carnazial-levy-intense.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 48.25,
+  "bpm": 210.0
+ },
+ {
+  "id": "siege-night-on-the-wall",
+  "title": "Night on the Wall",
+  "use": "Sieges, holding out against the clock",
+  "files": {
+   "base": "siege-night-on-the-wall.mp3",
+   "intense": "siege-night-on-the-wall-intense.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 48.25,
+  "bpm": 120.0
+ },
+ {
+  "id": "boss-guliat",
+  "title": "Gul'iat",
+  "use": "Final boss",
+  "files": {
+   "base": "boss-guliat.mp3",
+   "intense": "boss-guliat-intense.mp3"
+  },
+  "loop": true,
+  "loopStart": 0.25,
+  "loopEnd": 48.25,
+  "bpm": 140.0
+ },
+ {
+  "id": "sting-victory",
+  "title": "Region Held",
+  "use": "Victory sting",
+  "files": {
+   "base": "sting-victory.mp3"
+  },
+  "loop": false,
+  "loopStart": 0,
+  "loopEnd": 11.11111,
+  "bpm": 108.0
+ },
+ {
+  "id": "sting-defeat",
+  "title": "Region Mislaid",
+  "use": "Defeat sting",
+  "files": {
+   "base": "sting-defeat.mp3"
+  },
+  "loop": false,
+  "loopStart": 0,
+  "loopEnd": 11.66667,
+  "bpm": 72.0
+ }
+]

@@ -1,0 +1,331 @@
+[
+ {
+  "id": "rifle-1",
+  "file": "rifle-1.wav",
+  "group": "Firearms",
+  "use": "Town Militiaman, Expeditionary Soldier",
+  "seconds": 0.61
+ },
+ {
+  "id": "rifle-2",
+  "file": "rifle-2.wav",
+  "group": "Firearms",
+  "use": "Town Militiaman, Expeditionary Soldier",
+  "seconds": 0.6
+ },
+ {
+  "id": "rifle-3",
+  "file": "rifle-3.wav",
+  "group": "Firearms",
+  "use": "Town Militiaman, Expeditionary Soldier",
+  "seconds": 0.6
+ },
+ {
+  "id": "machine-gun-burst",
+  "file": "machine-gun-burst.wav",
+  "group": "Firearms",
+  "use": "Heavy Gunner",
+  "seconds": 1.09
+ },
+ {
+  "id": "reload",
+  "file": "reload.wav",
+  "group": "Firearms",
+  "use": "Between bursts",
+  "seconds": 0.45
+ },
+ {
+  "id": "bullet-cover",
+  "file": "bullet-cover.wav",
+  "group": "Firearms",
+  "use": "Shot hits a wall or wreck",
+  "seconds": 0.22
+ },
+ {
+  "id": "ricochet",
+  "file": "ricochet.wav",
+  "group": "Firearms",
+  "use": "Occasional miss",
+  "seconds": 0.4
+ },
+ {
+  "id": "explosion",
+  "file": "explosion.wav",
+  "group": "Firearms",
+  "use": "Grenades and mortar shells",
+  "seconds": 1.6
+ },
+ {
+  "id": "mortar-launch",
+  "file": "mortar-launch.wav",
+  "group": "Firearms",
+  "use": "Mortar teams",
+  "seconds": 0.43
+ },
+ {
+  "id": "shell-falling",
+  "file": "shell-falling.wav",
+  "group": "Firearms",
+  "use": "Warning before an impact",
+  "seconds": 0.89
+ },
+ {
+  "id": "bow-shot",
+  "file": "bow-shot.wav",
+  "group": "Blades and bows",
+  "use": "Marsh Archer, Levy Archer",
+  "seconds": 0.31
+ },
+ {
+  "id": "arrow-hit",
+  "file": "arrow-hit.wav",
+  "group": "Blades and bows",
+  "use": "Arrow lands",
+  "seconds": 0.24
+ },
+ {
+  "id": "javelin-throw",
+  "file": "javelin-throw.wav",
+  "group": "Blades and bows",
+  "use": "Javelin Warrior",
+  "seconds": 0.4
+ },
+ {
+  "id": "spear-clash",
+  "file": "spear-clash.wav",
+  "group": "Blades and bows",
+  "use": "Melee against spears",
+  "seconds": 1.0
+ },
+ {
+  "id": "shield-block",
+  "file": "shield-block.wav",
+  "group": "Blades and bows",
+  "use": "Professional Warrior blocks",
+  "seconds": 0.18
+ },
+ {
+  "id": "melee-hit",
+  "file": "melee-hit.wav",
+  "group": "Blades and bows",
+  "use": "Any melee strike",
+  "seconds": 0.4
+ },
+ {
+  "id": "barbed-snag",
+  "file": "barbed-snag.wav",
+  "group": "Blades and bows",
+  "use": "Veteran Hunter slows a target",
+  "seconds": 0.39
+ },
+ {
+  "id": "hurt-1",
+  "file": "hurt-1.wav",
+  "group": "People",
+  "use": "Soldier hit",
+  "seconds": 0.24
+ },
+ {
+  "id": "hurt-2",
+  "file": "hurt-2.wav",
+  "group": "People",
+  "use": "Soldier hit",
+  "seconds": 0.29
+ },
+ {
+  "id": "hurt-3",
+  "file": "hurt-3.wav",
+  "group": "People",
+  "use": "Soldier hit",
+  "seconds": 0.22
+ },
+ {
+  "id": "war-cry",
+  "file": "war-cry.wav",
+  "group": "People",
+  "use": "Tluwa and Carnazial charge",
+  "seconds": 1.01
+ },
+ {
+  "id": "body-fall",
+  "file": "body-fall.wav",
+  "group": "People",
+  "use": "Unit defeated",
+  "seconds": 0.31
+ },
+ {
+  "id": "boots-deploy",
+  "file": "boots-deploy.wav",
+  "group": "People",
+  "use": "Unit sent down a lane",
+  "seconds": 0.59
+ },
+ {
+  "id": "demoniac-shriek",
+  "file": "demoniac-shriek.wav",
+  "group": "Supernatural",
+  "use": "Demoniac arrives or attacks",
+  "seconds": 1.79
+ },
+ {
+  "id": "fleshwalker-roar",
+  "file": "fleshwalker-roar.wav",
+  "group": "Supernatural",
+  "use": "Greater Fleshwalker arrives",
+  "seconds": 2.56
+ },
+ {
+  "id": "fleshwalker-step",
+  "file": "fleshwalker-step.wav",
+  "group": "Supernatural",
+  "use": "Heavy footfall",
+  "seconds": 0.63
+ },
+ {
+  "id": "fleshwalker-death",
+  "file": "fleshwalker-death.wav",
+  "group": "Supernatural",
+  "use": "Greater Fleshwalker falls",
+  "seconds": 2.41
+ },
+ {
+  "id": "dread-aura",
+  "file": "dread-aura.wav",
+  "group": "Supernatural",
+  "use": "Nearby enemies lose accuracy",
+  "seconds": 2.43
+ },
+ {
+  "id": "guliat-arrives",
+  "file": "guliat-arrives.wav",
+  "group": "Supernatural",
+  "use": "Boss entrance",
+  "seconds": 3.38
+ },
+ {
+  "id": "chaplain-prayer",
+  "file": "chaplain-prayer.wav",
+  "group": "Supernatural",
+  "use": "Chaplain shields friends from dread",
+  "seconds": 2.92
+ },
+ {
+  "id": "chaplain-rebuke",
+  "file": "chaplain-rebuke.wav",
+  "group": "Supernatural",
+  "use": "Chaplain weakens a demon",
+  "seconds": 1.6
+ },
+ {
+  "id": "battle-start",
+  "file": "battle-start.wav",
+  "group": "Battle signals",
+  "use": "Battle begins",
+  "seconds": 2.08
+ },
+ {
+  "id": "charge-ready",
+  "file": "charge-ready.wav",
+  "group": "Battle signals",
+  "use": "20 kills reached",
+  "seconds": 0.99
+ },
+ {
+  "id": "charge-horn",
+  "file": "charge-horn.wav",
+  "group": "Battle signals",
+  "use": "Full charge down every lane",
+  "seconds": 1.8
+ },
+ {
+  "id": "breakthrough",
+  "file": "breakthrough.wav",
+  "group": "Battle signals",
+  "use": "Our unit crosses the line",
+  "seconds": 0.9
+ },
+ {
+  "id": "line-breached",
+  "file": "line-breached.wav",
+  "group": "Battle signals",
+  "use": "Enemy crosses our line",
+  "seconds": 1.31
+ },
+ {
+  "id": "clock-low",
+  "file": "clock-low.wav",
+  "group": "Battle signals",
+  "use": "Last ten seconds",
+  "seconds": 0.28
+ },
+ {
+  "id": "wall-hit",
+  "file": "wall-hit.wav",
+  "group": "Battle signals",
+  "use": "Siege wall takes damage",
+  "seconds": 0.56
+ },
+ {
+  "id": "tap",
+  "file": "tap.wav",
+  "group": "Interface",
+  "use": "Any button",
+  "seconds": 0.05
+ },
+ {
+  "id": "select-unit",
+  "file": "select-unit.wav",
+  "group": "Interface",
+  "use": "Choose a unit",
+  "seconds": 0.2
+ },
+ {
+  "id": "unit-ready",
+  "file": "unit-ready.wav",
+  "group": "Interface",
+  "use": "Cooldown finished",
+  "seconds": 0.5
+ },
+ {
+  "id": "denied",
+  "file": "denied.wav",
+  "group": "Interface",
+  "use": "Too soon or too poor",
+  "seconds": 0.31
+ },
+ {
+  "id": "gold",
+  "file": "gold.wav",
+  "group": "Interface",
+  "use": "Gold earned",
+  "seconds": 0.4
+ },
+ {
+  "id": "purchase",
+  "file": "purchase.wav",
+  "group": "Interface",
+  "use": "Till rings in the shop",
+  "seconds": 1.04
+ },
+ {
+  "id": "upgrade",
+  "file": "upgrade.wav",
+  "group": "Interface",
+  "use": "Equipment improved",
+  "seconds": 1.3
+ },
+ {
+  "id": "page-turn",
+  "file": "page-turn.wav",
+  "group": "Interface",
+  "use": "Briefing pages",
+  "seconds": 0.3
+ },
+ {
+  "id": "region-taken",
+  "file": "region-taken.wav",
+  "group": "Interface",
+  "use": "Map region captured",
+  "seconds": 0.99
+ }
+]
