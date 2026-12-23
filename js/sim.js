@@ -11,7 +11,7 @@ class Battle {
     this.ground = o.ground || {}; this.units = []; this.shots = []; this.ev = []; this.bar = 50; this.over = null; this.gold = 0; this.uid = 1; this.wallMax = this.wall = o.wall || 0;
     this.wallX = this.type === 'siege' ? 900 : this.type === 'defend' ? 105 : null;
     this.side = [o.left, o.right].map(s => ({ mods:{}, rate:1, ...s, muster:1.2, kills:0, lost:0, dealt:{}, stopped:{}, sent:0, next:null, wait:1, left:{} }));
-    this.side.forEach(s => s.units.forEach(id => { if (s.limits && s.limits[id]) s.left[id] = s.limits[id]; else if (UNITS[id].reserve && !(s.plenty && UNITS[id].reserve > 1)) s.left[id] = UNITS[id].reserve + (s.mods.guides && UNITS[id].f === 'tluwa' ? 3 : 0); }));
+    this.side.forEach(s => s.units.forEach(id => { if (s.limits && s.limits[id]) s.left[id] = s.limits[id]; else if (UNITS[id].reserve && !(s.plenty && UNITS[id].reserve > 1)) s.left[id] = UNITS[id].reserve + (s.mods.guides && UNITS[id].f === 'tluwa' ? 3 : 0); })); this.side.forEach(s => s.full = { ...s.left });
     this.cover = [];
     const kinds = o.cover || ['wall','log','rock'];
     for (let l = 0; l < LANES; l++) {
@@ -23,9 +23,9 @@ class Battle {
     this.flags = this.type === 'flags' ? [-1, -1, -1, -1, -1] : null; // -1 nobody, 0 ours, 1 theirs
     this.convoy = this.type === 'convoy' ? { total:o.trucks, sent:0, stopped:0, away:0, need:o.need, next:7 } : null;
     this.slideAt = this.ground.avalanche ? 15 : null; this.slide = null;
-    if (this.type === 'boss' || this.convoy) this.limit = 0;
+    if (this.type === 'boss' || this.convoy || o.endless) this.limit = 0; if (o.endless) { this.base = this.side[1].rate; this.wave = 0; }
   }
-  chargeNeed(s) { return this.side[s].mods.phones ? 15 : 20; }
+  chargeNeed(s) { if (this.o.chargeAt) return this.o.chargeAt; return this.side[s].mods.phones ? 15 : 20; }
   cost(s, id) { return UNITS[id].muster; }
   ready(s, id) { const S = this.side[s]; return S.muster >= this.cost(s, id) && (S.left[id] === undefined || S.left[id] > 0); }
   spawn(s, id, lane, free) {
@@ -84,6 +84,7 @@ class Battle {
     if (this.over) return;
     this.t += dt;
     if (this.limit) { this.time -= dt; if (this.time <= 0) { this.time = 0; return this.end(this.type === 'defend' ? true : this.type === 'siege' ? false : this.bar > 50, 'time'); } }
+    if (this.o.endless) { this.side[1].rate = this.base * (1 + this.t / 100); if (this.t > (this.wave + 1) * 45) { this.wave++; const R = [...this.side[1].units].sort((a, b) => UNITS[b].muster - UNITS[a].muster), n = Math.min(4, 1 + Math.floor(this.wave / 3)); for (let i = 0; i < n; i++) this.spawn(1, R[i % 2], Math.floor(this.rnd() * LANES), true); const S0 = this.side[0]; for (const u in S0.left) S0.left[u] = Math.max(S0.left[u], S0.full[u]); this.ev.push({ e:'wave', n:this.wave }); } }
     this.side.forEach((S, i) => { S.muster = Math.min(MUSTER_MAX, S.muster + dt * S.rate * (S.mods.drill ? 1.12 : 1)); if (S.ai) this.think(i, dt); });
     if (this.bossAt !== null && this.t > this.bossAt) { this.bossAt = null; this.boss = this.spawn(1, this.o.boss || 'guliat', 2, true); this.ev.push({ e:'boss' }); }
     if (this.flags) { for (let l = 0; l < LANES; l++) { const n = [0, 0]; for (const u of this.units) if (u.lane === l && u.hp > 0 && Math.abs(u.x - W / 2) < 60) n[u.side]++; const o = n[0] && !n[1] ? 0 : n[1] && !n[0] ? 1 : this.flags[l]; if (o !== this.flags[l]) { this.flags[l] = o; this.ev.push({ e:'flag', lane:l, side:o }); } }

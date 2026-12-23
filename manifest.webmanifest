@@ -1,0 +1,2 @@
+{ "name":"Make No Treaty", "short_name":"No Treaty", "description":"Two wars, one railgun, no refunds.", "start_url":"./", "scope":"./", "display":"fullscreen", "display_override":["fullscreen","standalone"], "background_color":"#10201f", "theme_color":"#10201f", "categories":["games"], "lang":"en-GB",
+  "icons":[ { "src":"icons/icon-192.png", "sizes":"192x192", "type":"image/png" }, { "src":"icons/icon-512.png", "sizes":"512x512", "type":"image/png" }, { "src":"icons/icon-mask.png", "sizes":"512x512", "type":"image/png", "purpose":"maskable" } ] }

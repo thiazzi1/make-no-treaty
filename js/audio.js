@@ -15,16 +15,17 @@ const Sound = (() => {
     stop(1); const t = ac.currentTime + .05, g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (m.loop ? 1.2 : .02)); g.connect(mg);
     const play = (x, v) => { if (!x) return null; const s = ac.createBufferSource(), k = ac.createGain(); s.buffer = x; s.loop = m.loop; s.loopStart = m.loopStart; s.loopEnd = m.loopEnd; k.gain.value = v; s.connect(k).connect(g); s.start(t, m.loop ? m.loopStart : 0); return { s, k }; };
     cur = { id, g, a:play(a, 1), b:play(b, 0) };
+    const keep = [m.files.base, m.files.intense].map(f => 'audio/music/' + f); for (const k of [...buf.keys()]) if (k.startsWith('audio/music/') && !keep.includes(k)) buf.delete(k); // decoded music is huge, and phones run out of memory
   }
   function stop(f = .6) { if (!cur) return; const c = cur, t = ac.currentTime; cur = null; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + f); [c.a, c.b].forEach(x => x && x.s.stop(t + f + .1)); }
   const intensity = v => { if (cur && cur.b) cur.b.k.gain.setTargetAtTime(v, ac.currentTime, 1.2); };
   async function sfx(n, { v = 1, r = 1, pan = 0, gap = 55 } = {}) {
     if (!ac || !on.sfx || ac.state !== 'running') return; const now = performance.now(); if (now - (last[n] || 0) < gap) return; last[n] = now;
-    const b = await load('audio/sfx/' + n + '.wav'); if (!b || performance.now() - now > 400) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = r * (.95 + Math.random() * .1); g.gain.value = v; s.connect(g);
+    const b = await load('audio/sfx/' + n + '.mp3'); if (!b || performance.now() - now > 400) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = r * (.95 + Math.random() * .1); g.gain.value = v; s.connect(g);
     if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, pan)); g.connect(p).connect(sg); } else g.connect(sg); s.start();
   }
   const set = (k, v) => { on[k] = v; if (ac) (k === 'music' ? mg : sg).gain.setTargetAtTime(v ? (k === 'music' ? .55 : .8) : 0, ac.currentTime, .1); };
-  const warm = list => ac && list.forEach(n => load('audio/sfx/' + n + '.wav'));
+  const warm = list => ac && list.forEach(n => load('audio/sfx/' + n + '.mp3'));
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
   return { start, music, stop, intensity, sfx, set, on, warm };
 })();

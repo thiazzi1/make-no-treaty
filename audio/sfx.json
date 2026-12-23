@@ -1,441 +1,441 @@
 [
  {
   "id": "rifle-1",
-  "file": "rifle-1.wav",
+  "file": "rifle-1.mp3",
   "group": "Firearms",
   "use": "Town Militiaman, Expeditionary Soldier",
   "seconds": 0.61
  },
  {
   "id": "rifle-2",
-  "file": "rifle-2.wav",
+  "file": "rifle-2.mp3",
   "group": "Firearms",
   "use": "Town Militiaman, Expeditionary Soldier",
   "seconds": 0.6
  },
  {
   "id": "rifle-3",
-  "file": "rifle-3.wav",
+  "file": "rifle-3.mp3",
   "group": "Firearms",
   "use": "Town Militiaman, Expeditionary Soldier",
   "seconds": 0.6
  },
  {
   "id": "machine-gun-burst",
-  "file": "machine-gun-burst.wav",
+  "file": "machine-gun-burst.mp3",
   "group": "Firearms",
   "use": "Heavy Gunner",
   "seconds": 1.09
  },
  {
   "id": "reload",
-  "file": "reload.wav",
+  "file": "reload.mp3",
   "group": "Firearms",
   "use": "Between bursts",
   "seconds": 0.45
  },
  {
   "id": "bullet-cover",
-  "file": "bullet-cover.wav",
+  "file": "bullet-cover.mp3",
   "group": "Firearms",
   "use": "Shot hits a wall or wreck",
   "seconds": 0.22
  },
  {
   "id": "ricochet",
-  "file": "ricochet.wav",
+  "file": "ricochet.mp3",
   "group": "Firearms",
   "use": "Occasional miss",
   "seconds": 0.4
  },
  {
   "id": "explosion",
-  "file": "explosion.wav",
+  "file": "explosion.mp3",
   "group": "Firearms",
   "use": "Grenades and mortar shells",
   "seconds": 1.6
  },
  {
   "id": "mortar-launch",
-  "file": "mortar-launch.wav",
+  "file": "mortar-launch.mp3",
   "group": "Firearms",
   "use": "Mortar teams",
   "seconds": 0.43
  },
  {
   "id": "shell-falling",
-  "file": "shell-falling.wav",
+  "file": "shell-falling.mp3",
   "group": "Firearms",
   "use": "Warning before an impact",
   "seconds": 0.89
  },
  {
   "id": "bow-shot",
-  "file": "bow-shot.wav",
+  "file": "bow-shot.mp3",
   "group": "Blades and bows",
   "use": "Marsh Archer, Levy Archer",
   "seconds": 0.31
  },
  {
   "id": "arrow-hit",
-  "file": "arrow-hit.wav",
+  "file": "arrow-hit.mp3",
   "group": "Blades and bows",
   "use": "Arrow lands",
   "seconds": 0.24
  },
  {
   "id": "javelin-throw",
-  "file": "javelin-throw.wav",
+  "file": "javelin-throw.mp3",
   "group": "Blades and bows",
   "use": "Javelin Warrior",
   "seconds": 0.4
  },
  {
   "id": "spear-clash",
-  "file": "spear-clash.wav",
+  "file": "spear-clash.mp3",
   "group": "Blades and bows",
   "use": "Melee against spears",
   "seconds": 1.0
  },
  {
   "id": "shield-block",
-  "file": "shield-block.wav",
+  "file": "shield-block.mp3",
   "group": "Blades and bows",
   "use": "Professional Warrior blocks",
   "seconds": 0.18
  },
  {
   "id": "melee-hit",
-  "file": "melee-hit.wav",
+  "file": "melee-hit.mp3",
   "group": "Blades and bows",
   "use": "Any melee strike",
   "seconds": 0.4
  },
  {
   "id": "barbed-snag",
-  "file": "barbed-snag.wav",
+  "file": "barbed-snag.mp3",
   "group": "Blades and bows",
   "use": "Veteran Hunter slows a target",
   "seconds": 0.39
  },
  {
   "id": "hurt-1",
-  "file": "hurt-1.wav",
+  "file": "hurt-1.mp3",
   "group": "People",
   "use": "Soldier hit",
   "seconds": 0.24
  },
  {
   "id": "hurt-2",
-  "file": "hurt-2.wav",
+  "file": "hurt-2.mp3",
   "group": "People",
   "use": "Soldier hit",
   "seconds": 0.29
  },
  {
   "id": "hurt-3",
-  "file": "hurt-3.wav",
+  "file": "hurt-3.mp3",
   "group": "People",
   "use": "Soldier hit",
   "seconds": 0.22
  },
  {
   "id": "war-cry",
-  "file": "war-cry.wav",
+  "file": "war-cry.mp3",
   "group": "People",
   "use": "Tluwa and Carnazial charge",
   "seconds": 1.01
  },
  {
   "id": "body-fall",
-  "file": "body-fall.wav",
+  "file": "body-fall.mp3",
   "group": "People",
   "use": "Unit defeated",
   "seconds": 0.31
  },
  {
   "id": "boots-deploy",
-  "file": "boots-deploy.wav",
+  "file": "boots-deploy.mp3",
   "group": "People",
   "use": "Unit sent down a lane",
   "seconds": 0.59
  },
  {
   "id": "demoniac-shriek",
-  "file": "demoniac-shriek.wav",
+  "file": "demoniac-shriek.mp3",
   "group": "Supernatural",
   "use": "Demoniac arrives or attacks",
   "seconds": 1.79
  },
  {
   "id": "fleshwalker-roar",
-  "file": "fleshwalker-roar.wav",
+  "file": "fleshwalker-roar.mp3",
   "group": "Supernatural",
   "use": "Greater Fleshwalker arrives",
   "seconds": 2.56
  },
  {
   "id": "fleshwalker-step",
-  "file": "fleshwalker-step.wav",
+  "file": "fleshwalker-step.mp3",
   "group": "Supernatural",
   "use": "Heavy footfall",
   "seconds": 0.63
  },
  {
   "id": "fleshwalker-death",
-  "file": "fleshwalker-death.wav",
+  "file": "fleshwalker-death.mp3",
   "group": "Supernatural",
   "use": "Greater Fleshwalker falls",
   "seconds": 2.41
  },
  {
   "id": "dread-aura",
-  "file": "dread-aura.wav",
+  "file": "dread-aura.mp3",
   "group": "Supernatural",
   "use": "Nearby enemies lose accuracy",
   "seconds": 2.43
  },
  {
   "id": "guliat-arrives",
-  "file": "guliat-arrives.wav",
+  "file": "guliat-arrives.mp3",
   "group": "Supernatural",
   "use": "Boss entrance",
   "seconds": 3.38
  },
  {
   "id": "chaplain-prayer",
-  "file": "chaplain-prayer.wav",
+  "file": "chaplain-prayer.mp3",
   "group": "Supernatural",
   "use": "Chaplain shields friends from dread",
   "seconds": 2.92
  },
  {
   "id": "chaplain-rebuke",
-  "file": "chaplain-rebuke.wav",
+  "file": "chaplain-rebuke.mp3",
   "group": "Supernatural",
   "use": "Chaplain weakens a demon",
   "seconds": 1.6
  },
  {
   "id": "battle-start",
-  "file": "battle-start.wav",
+  "file": "battle-start.mp3",
   "group": "Battle signals",
   "use": "Battle begins",
   "seconds": 2.08
  },
  {
   "id": "charge-ready",
-  "file": "charge-ready.wav",
+  "file": "charge-ready.mp3",
   "group": "Battle signals",
   "use": "20 kills reached",
   "seconds": 0.99
  },
  {
   "id": "charge-horn",
-  "file": "charge-horn.wav",
+  "file": "charge-horn.mp3",
   "group": "Battle signals",
   "use": "Full charge down every lane",
   "seconds": 1.8
  },
  {
   "id": "breakthrough",
-  "file": "breakthrough.wav",
+  "file": "breakthrough.mp3",
   "group": "Battle signals",
   "use": "Our unit crosses the line",
   "seconds": 0.9
  },
  {
   "id": "line-breached",
-  "file": "line-breached.wav",
+  "file": "line-breached.mp3",
   "group": "Battle signals",
   "use": "Enemy crosses our line",
   "seconds": 1.31
  },
  {
   "id": "clock-low",
-  "file": "clock-low.wav",
+  "file": "clock-low.mp3",
   "group": "Battle signals",
   "use": "Last ten seconds",
   "seconds": 0.28
  },
  {
   "id": "wall-hit",
-  "file": "wall-hit.wav",
+  "file": "wall-hit.mp3",
   "group": "Battle signals",
   "use": "Siege wall takes damage",
   "seconds": 0.56
  },
  {
   "id": "tap",
-  "file": "tap.wav",
+  "file": "tap.mp3",
   "group": "Interface",
   "use": "Any button",
   "seconds": 0.05
  },
  {
   "id": "select-unit",
-  "file": "select-unit.wav",
+  "file": "select-unit.mp3",
   "group": "Interface",
   "use": "Choose a unit",
   "seconds": 0.2
  },
  {
   "id": "unit-ready",
-  "file": "unit-ready.wav",
+  "file": "unit-ready.mp3",
   "group": "Interface",
   "use": "Cooldown finished",
   "seconds": 0.5
  },
  {
   "id": "denied",
-  "file": "denied.wav",
+  "file": "denied.mp3",
   "group": "Interface",
   "use": "Too soon or too poor",
   "seconds": 0.31
  },
  {
   "id": "gold",
-  "file": "gold.wav",
+  "file": "gold.mp3",
   "group": "Interface",
   "use": "Gold earned",
   "seconds": 0.4
  },
  {
   "id": "purchase",
-  "file": "purchase.wav",
+  "file": "purchase.mp3",
   "group": "Interface",
   "use": "Till rings in the shop",
   "seconds": 1.04
  },
  {
   "id": "upgrade",
-  "file": "upgrade.wav",
+  "file": "upgrade.mp3",
   "group": "Interface",
   "use": "Equipment improved",
   "seconds": 1.3
  },
  {
   "id": "page-turn",
-  "file": "page-turn.wav",
+  "file": "page-turn.mp3",
   "group": "Interface",
   "use": "Briefing pages",
   "seconds": 0.3
  },
  {
   "id": "region-taken",
-  "file": "region-taken.wav",
+  "file": "region-taken.mp3",
   "group": "Interface",
   "use": "Map region captured",
   "seconds": 0.99
  },
  {
   "id": "shotgun",
-  "file": "shotgun.wav",
+  "file": "shotgun.mp3",
   "group": "Vehicles and heavy weapons",
   "use": "Shotguns",
   "seconds": 0.67
  },
  {
   "id": "tank-fire",
-  "file": "tank-fire.wav",
+  "file": "tank-fire.mp3",
   "group": "Vehicles and heavy weapons",
   "use": "Tank gun",
   "seconds": 1.57
  },
  {
   "id": "rocket-launch",
-  "file": "rocket-launch.wav",
+  "file": "rocket-launch.mp3",
   "group": "Vehicles and heavy weapons",
   "use": "Rocket launch",
   "seconds": 0.92
  },
  {
   "id": "engine-start",
-  "file": "engine-start.wav",
+  "file": "engine-start.mp3",
   "group": "Vehicles and heavy weapons",
   "use": "Vehicle arrives",
   "seconds": 1.94
  },
  {
   "id": "horse",
-  "file": "horse.wav",
+  "file": "horse.mp3",
   "group": "Vehicles and heavy weapons",
   "use": "Rider sent",
   "seconds": 1.01
  },
  {
   "id": "truck-horn",
-  "file": "truck-horn.wav",
+  "file": "truck-horn.mp3",
   "group": "Vehicles and heavy weapons",
   "use": "Convoy truck appears",
   "seconds": 0.81
  },
  {
   "id": "cheer",
-  "file": "cheer.wav",
+  "file": "cheer.mp3",
   "group": "People",
   "use": "Victory",
   "seconds": 2.22
  },
  {
   "id": "avalanche",
-  "file": "avalanche.wav",
+  "file": "avalanche.mp3",
   "group": "Battle signals",
   "use": "Snow sweeps a lane",
   "seconds": 3.51
  },
  {
   "id": "rumble",
-  "file": "rumble.wav",
+  "file": "rumble.mp3",
   "group": "Battle signals",
   "use": "Avalanche warning",
   "seconds": 2.08
  },
  {
   "id": "flag-taken",
-  "file": "flag-taken.wav",
+  "file": "flag-taken.mp3",
   "group": "Battle signals",
   "use": "Flag captured",
   "seconds": 0.66
  },
  {
   "id": "flag-lost",
-  "file": "flag-lost.wav",
+  "file": "flag-lost.mp3",
   "group": "Battle signals",
   "use": "Flag lost",
   "seconds": 0.76
  },
  {
   "id": "bottle",
-  "file": "bottle.wav",
+  "file": "bottle.mp3",
   "group": "Battle signals",
   "use": "Bottle of fire lands",
   "seconds": 0.74
  },
  {
   "id": "medal-1",
-  "file": "medal-1.wav",
+  "file": "medal-1.mp3",
   "group": "Interface",
   "use": "Medal awarded",
   "seconds": 0.98
  },
  {
   "id": "medal-2",
-  "file": "medal-2.wav",
+  "file": "medal-2.mp3",
   "group": "Interface",
   "use": "Medal awarded",
   "seconds": 0.99
  },
  {
   "id": "medal-3",
-  "file": "medal-3.wav",
+  "file": "medal-3.mp3",
   "group": "Interface",
   "use": "Medal awarded",
   "seconds": 0.99
  },
  {
   "id": "page-found",
-  "file": "page-found.wav",
+  "file": "page-found.mp3",
   "group": "Interface",
   "use": "New almanac entry",
   "seconds": 0.9
