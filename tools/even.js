@@ -1,0 +1,3 @@
+const { Battle } = require('../js/sim.js'); const w={levy:5,warrior:5,bolter:2,demoniac:2.5,lesser:1.3,greater:.8,militia:5,soldier:5,gunner:3,chaplain:2,railgun:1,marcher:5,javelin:5,veteran:3,hunter:2};
+const F=Object.keys(FACTIONS), E={chesterton:+process.argv[2]||1,tluwa:+process.argv[3]||1,carnazial:+process.argv[4]||1};
+for(const a of F)for(const b of F)if(a<b){let n=0,N=150;for(let i=0;i<N;i++){const s=f=>({units:FACTIONS[f].roster,weights:w,plenty:1,mods:{},rate:1.15*E[f],ai:1});const x=new Battle({type:'field',time:120,left:s(a),right:s(b)});while(!x.over){x.step(1/30);x.ev.length=0}if(x.over.win)n++}console.log(a,'beats',b,(n/N*100).toFixed(0)+'%')}
