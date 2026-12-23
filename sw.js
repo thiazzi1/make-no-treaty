@@ -1,6 +1,6 @@
 // Lets the game open without a connection once it has been played online.
 // Code is always fetched fresh when there is a connection, so nobody gets stuck on an old version.
-const NAME = 'mnt-1', CORE = ['./', 'css/style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'audio/music.json', ...['data','sim','art','art2','audio','screens','modes','battle'].map(f => `js/${f}.js`),
+const NAME = 'mnt-2', CORE = ['./', 'css/style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'audio/music.json', ...['data','sim','art','art2','audio','screens','honours','modes','battle'].map(f => `js/${f}.js`),
   ...['alegreya-latin-500-normal','alegreya-latin-500-italic','alegreya-latin-800-normal','cabin-condensed-latin-500-normal','cabin-condensed-latin-700-normal','caveat-latin-500-normal','caveat-latin-700-normal','courier-prime-latin-400-normal','courier-prime-latin-700-normal','unifrakturcook-latin-700-normal'].map(f => `fonts/${f}.woff2`)];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(CORE))); });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));

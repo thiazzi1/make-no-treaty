@@ -10,7 +10,7 @@ class Battle {
     this.o = o; this.type = o.type || 'field'; this.time = o.time || 100; this.limit = this.time; this.t = 0; this.rnd = o.rnd || Math.random;
     this.ground = o.ground || {}; this.units = []; this.shots = []; this.ev = []; this.bar = 50; this.over = null; this.gold = 0; this.uid = 1; this.wallMax = this.wall = o.wall || 0;
     this.wallX = this.type === 'siege' ? 900 : this.type === 'defend' ? 105 : null;
-    this.side = [o.left, o.right].map(s => ({ mods:{}, rate:1, ...s, muster:1.2, kills:0, lost:0, dealt:{}, stopped:{}, sent:0, next:null, wait:1, left:{} }));
+    this.side = [o.left, o.right].map(s => ({ mods:{}, rate:1, ...s, muster:1.2, kills:0, lost:0, dealt:{}, stopped:{}, felled:{}, sentBy:{}, charges:0, sent:0, next:null, wait:1, left:{} }));
     this.side.forEach(s => s.units.forEach(id => { if (s.limits && s.limits[id]) s.left[id] = s.limits[id]; else if (UNITS[id].reserve && !(s.plenty && UNITS[id].reserve > 1)) s.left[id] = UNITS[id].reserve + (s.mods.guides && UNITS[id].f === 'tluwa' ? 3 : 0); })); this.side.forEach(s => s.full = { ...s.left });
     this.cover = [];
     const kinds = o.cover || ['wall','log','rock'];
@@ -36,12 +36,12 @@ class Battle {
   }
   deploy(s, id, lane) {
     if (this.over || !this.ready(s, id)) return false;
-    const S = this.side[s]; S.muster = 0; S.sent++; if (S.left[id] !== undefined) S.left[id]--;
+    const S = this.side[s]; S.muster = 0; S.sent++; S.sentBy[id] = (S.sentBy[id] || 0) + 1; if (S.left[id] !== undefined) S.left[id]--;
     this.spawn(s, id, lane); return true;
   }
   charge(s, id) {
     const S = this.side[s]; if (this.over || S.kills < this.chargeNeed(s) || UNITS[id].reserve === 1 || (UNITS[id].big && S.left[id] !== undefined)) return false;
-    S.kills = 0; for (let l = 0; l < LANES; l++) this.spawn(s, id, l, true); this.ev.push({ e:'charge', side:s, id }); return true;
+    S.kills = 0; S.charges++; for (let l = 0; l < LANES; l++) this.spawn(s, id, l, true); this.ev.push({ e:'charge', side:s, id }); return true;
   }
   hurt(u, dmg, src, o = {}) {
     if (u.hp <= 0) return;
@@ -73,7 +73,7 @@ class Battle {
     if (u.dying) return; u.dying = 1;
     if (u.d.passive && this.convoy) { this.convoy.stopped++; if (this.convoy.stopped >= this.convoy.need) this.end(true, 'convoy'); }
     if (src && src.d.frenzy && src.hp > 0 && this.side[src.side].mods.fury) src.hp = Math.min(src.max, src.hp + 35);
-    u.hp = 0; const s = 1 - u.side; this.side[u.side].lost++; if (src) { const T = this.side[src.side].stopped; T[src.id] = (T[src.id] || 0) + 1; }
+    u.hp = 0; const s = 1 - u.side; this.side[u.side].lost++; this.side[s].felled[u.id] = (this.side[s].felled[u.id] || 0) + 1; if (src) { const T = this.side[src.side].stopped; T[src.id] = (T[src.id] || 0) + 1; }
     this.side[s].kills = Math.min(this.chargeNeed(s), this.side[s].kills + (u.d.big ? 4 : 1));
     if (s === 0) this.gold += u.d.bounty; this.ev.push({ e:'die', u, src, gold:s === 0 ? u.d.bounty : 0 });
     if (u.d.boss) this.end(true, 'boss');
