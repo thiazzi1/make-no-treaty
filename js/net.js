@@ -25,7 +25,7 @@ const net = (() => {
     peer.on('connection', c => { if (conn && Date.now() - heard < 5000) return c.on('open', () => { c.send({ t:'full' }); setTimeout(() => c.close(), 300); }); c.on('open', () => { const old = conn; me.live = false; wire(c); if (old) old.close(); me.host = true; me.side = 0; say({ t:'hello', v:V_, me:setup.me, kind:setup.kind, scene:setup.scene }); const w = document.querySelector('.wait'); if (w) w.textContent = 'They are here, choosing an army…'; Sound.sfx('unit-ready'); }); });
   }
   async function join(k) {
-    leave(); code = String(k).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); page('<h2>Online duel</h2><p class="from">Finding the other player…</p>'); try { await lib(); } catch { return wrong(); }
+    leave(); code = String(k).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); history.replaceState(null, '', '#duel=' + code); page('<h2>Online duel</h2><p class="from">Finding the other player…</p>'); try { await lib(); } catch { return wrong(); }
     score = [0, 0]; peer = new Peer(window.NETOPT || {}); const mine = peer; let tries = 0, t;
     // the other player's phone may be asleep, or in another app while they send the link, so keep knocking for two minutes
     const knock = () => { if (mine !== peer || conn) return; if (peer.disconnected) peer.reconnect(); const c = peer.connect('make-no-treaty-' + code, { reliable:true }); clearTimeout(t); t = setTimeout(() => { if (mine === peer && !conn) wrong(); }, 25000); if (c) c.on('open', () => { clearTimeout(t); if (conn || mine !== peer) return c.close(); me.host = false; me.side = 1; wire(c); }); };
