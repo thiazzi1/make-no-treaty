@@ -1,0 +1,978 @@
+Warlords 2: Rise of Demons — Replica Design and Engineering Blueprint
+Building a faithful replica of Warlords 2: Rise of Demons (developed by Ben Olding / DJStatika and published by Armor Games in late 2010) requires reconstructing a two-layer strategy architecture: a node-based continental conquest campaign across 28 territories in Beneril and a real-time, side-scrolling, multi-lane tug-of-war combat engine featuring both open-field battles and asymmetric castle sieges. Because gold is earned from battle kills and spent exclusively between rounds on permanent unit unlocks, equipment, special attacks, and spells, in-battle pacing is governed entirely by per-unit recharge cooldowns and lane positioning rather than mid-match resource harvesting. [1][2][3][4][5][6][7][8][9][10]
+Across its full roster, the game ships with 10 playable factions (8 starting races plus 2 unlockable endgame factions) and 54 advertised fighting units—reconciled in Armor Games' official guide and community wikis as 11 shared units, 29 faction-specific melee/ranged/siege/summoned entries (counting Catapult and Battering Ram separately for the two races that field distinct versions), 9 named Magic Casters, and 5 secret-faction units belonging to The Arnolds. Every starting map faction controls 3 territories except The Demons, who hold 4, and each of the 9 map-holding factions defends exactly 1 castle siege territory (19 field battles and 9 sieges across the 28 regions), yielding a 25-battle campaign for any base race (28 − 3 = 25). [1][2][3][4][5][6][7][8][9][10]
+Before writing code, you face one foundational design choice: whether to preserve the 2010 Flash release's documented mechanical quirks—such as single-lane Autosend stacking, cavalry knockback overriding Halberdier counters, archer minimum-range dead zones, autonomous Magic Casters, and a bugged Arnold HK-Tank that fails to damage enemy castles—or ship both a Classic ruleset and a Rebalanced mode. In addition, while Armor Games' guide and community wikis document full unit stats for 49 entries, all 28 territory garrisons, all 18 spells, and the upgrade catalog, several low-level engine constants—including numeric stats for the 5 Arnold units, tick-to-second Recharge scaling, exact gold-per-kill formulas, and castle HP pools—are absent from public documentation and should be verified directly against the archived ⁠.swf⁠ builds (⁠warlords-2-rise-of-demons-6999.swf⁠ or ⁠554294_warlords2.swf⁠). [1][2][3][4][5][6][7][8][9][10]
+Core Game Loop, Controls, and Battlefield Architecture
+The strategic layer plays as a turn-by-turn territorial conquest across the fantasy continent of Beneril. After choosing a race and difficulty setting, the player views an overworld map where directional arrows mark valid adjacent enemy regions. Winning a battle annexes the territory and awards gold based on the number of enemy units killed, which is spent between battles to purchase new unit types, sell unneeded units, or unlock upgrades, special moves, and spells. In a post-launch Armor Games patch, AI factions also gained the ability to initiate counter-attacks and declare sieges against player-owned castles depending on difficulty level. [1][2][3][4][5][6][7][8][9][10]
+Alongside the single-player campaign, Warlords 2 includes a same-computer 2-player campaign where two players divide the map, alternate attacking and defending territories, and fight simultaneous local 1v1 lane battles on one keyboard. Quality-of-life features added in the sequel include a mid-battle Pause button (⁠P⁠), an Autosend option that automatically spawns the currently selected unit whenever its cooldown expires, and a blood toggle to disable gore animations such as decapitations. [1][2][3][4][5][6][7][8][9][10]
+Input Function
+Single-Player Controls
+2-Player Mode (Player 1 — Left)
+2-Player Mode (Player 2 — Right)
+Select Lane (Up / Down)
+W / S or Up / Down Arrows
+W / S
+Up / Down Arrows
+Cycle Unit Type
+A / D or Left / Right Arrows
+A / D
+Left / Right Arrows
+Deploy Selected Unit
+Spacebar
+Spacebar
+Enter
+Trigger Full Charge (20 Kills)
+Q
+Single-Player only*
+Single-Player only*
+Pause Battle
+P
+P
+P
+Menus, Map & Shop
+Mouse
+Mouse
+Mouse
+
+*Note: Control listings on multiplayer game portals conflict slightly on whether ⁠Q⁠ Charge functions in 2-player battles, with TwoPlayerGames explicitly restricting ⁠Q⁠ to single-player mode. [1][2][3][4][5][6][7]
+Inside combat, both armies deploy troops across parallel horizontal lanes; units march toward the opposite edge and normally fight only enemies occupying the same lane. When the selected unit's ⁠Recharge⁠ timer hits zero, the lane-selection arrow on the player's edge turns yellow, signaling that pressing ⁠Spacebar⁠ will immediately spawn the troop. Accumulating 20 enemy kills fills the Full Charge meter—corroborated across player walkthroughs and community ActionScript trainer patches that zero out the pushed ⁠0x14⁠ (20) threshold constant—allowing the player to press ⁠Q⁠ and deploy a synchronized wave of the selected unit across every lane simultaneously. [1][2][3][4][5][6][7]
+Separating Field Battle and Castle Siege win conditions is essential when designing the match state machine. In standard field battles, each friendly soldier crossing the right screen edge reduces enemy Territory Health and shifts the top progress bar rightward; victory triggers when the gauge reaches 100% or when the countdown timer expires while the player holds more than half of the bar. In offensive Castle Sieges, enemy troops slipping past the player's left boundary do not cause defeat—so optimal play focuses on pushing Laddermen, Battering Rams, ranged siege engines, or heavy melee units down unoccupied lanes to breach the fortress before time expires. When the AI initiates a siege against a player-controlled castle, the win condition flips to pure defense: surviving until the timer expires secures victory even if the territory gauge tilts against the defender. [1][2][3][4][5][6][7][8][9]
+Because recharge timers act as the sole in-battle deployment bottleneck, combat pacing hinges on recharge-rate arbitrage. A 250-gold Spearman (⁠Recharge: 50⁠) spawns eight times faster than a 3,200-gold Giant (⁠Recharge: 400⁠), establishing the core tactical tension between waiting for an opponent's spawn to deploy an efficient counter, maintaining pressure across multiple lanes, and spending a 20-kill ⁠Q⁠ Charge on high-cooldown power units such as Mounted Halberdiers, Trebuchets, or Giants. [1][2][3][4][5][6][7][8][9]
+Combat Math, Physics, and the Unit Counter System
+Warlords 2 replaced the first game's racial stat-penalty framework with a cleaner, unit-centric combat model. Whereas Warlords: Call to Arms assigned every faction starting bonuses and penalties (such as −2 Spear or +1 Health) that players bought off through exponentially more expensive linear tiers, Warlords 2 removed racial penalties entirely and introduced targeted percentage attack bonuses, discrete equipment purchases, and active special attacks. [1][2][3][4][5][6][7][8][9]
+Armor Games' official guide categorizes every unit into five classes (⁠Melee Unit⁠, ⁠Ranged Unit⁠, ⁠Mounted Melee Unit⁠, ⁠Siege Unit⁠, ⁠Magic Caster⁠) and six numeric fields: ⁠Speed⁠, ⁠Armor⁠, ⁠Recharge⁠, ⁠Range⁠, ⁠Price⁠, and ⁠Damage⁠, paired with a boolean ⁠Special⁠ flag and a passive ⁠Bonus⁠ target list. Neither the official guide nor community wikis list a separate ⁠Health⁠ column; defensive survivability is represented directly by the ⁠Armor⁠ stat (referred to as "Stamina" in Korean community documentation). [1][2][3][4][5][6][7][8][9]
+Reconstructing combat feel requires implementing hidden unit-specific attack scripts and physics rules that never appear in the raw stat table. High Elf Assassins list just 10 base Damage and 10 Armor, yet player reports on JayIsGames note that two Assassin strikes can kill a 220-Armor Giant Troll or Giant Demon, pointing to an armor-ignoring, critical, or lethal-execution mechanic. Likewise, Whirlers and Scythe Whirlers list only 35 Damage but deliver rapid multi-hit spinning attacks, while the Human Alliance King's Guard executes a two-part combo consisting of a forward thrust followed by an aerial spinning slash. [1][2][3][4][5][6][7][8][9]
+Physical displacement and crowd-control interactions further shape every clash. Warlords 2 added knockback physics across melee, cavalry, and siege units: Mounted Spearmen and Mounted Halberdiers (Speed 30) automatically knock back enemies on contact, often bowling over lone Halberdiers before their slower attacks connect, and when a cavalry rider dies, the horse retreats backward off the lane. Hammermen inflict stun on hit, Battle Axemen perform area-of-effect cleaves, Skull Launchers fire five simultaneous projectiles, and Axemen, Clubbers, Rock Throwers, Warrior Monks, and Battering Rams all trigger knockdown or knockback. [1][2][3][4][5][6][7][8][9]
+Ranged combat relies on predictive targeting and strict firing-range envelopes. Forum discussions on Armor Games note that AI archers calculate lead trajectories based on an incoming target's speed, allowing arrows to intercept fast-charging Spearmen at long distance. However, standard Archers enforce a wide minimum-range dead zone—once enemies close inside it, Archers cease firing and walk into melee unless upgraded with Archer Kick. By contrast, Wood Elf Rangers fire rapid guided arrows that never miss, and Men of the West Shieldmen passively deflect incoming arrows behind their shields while advancing, exposing themselves only during attack frames. Developer Ben Olding also noted on Armor Games forums that passive percentage bonuses do not always denote primary counters: Halberdiers were meant to be countered primarily by Archers, with Spearmen (+30%) and Axemen (+50%) receiving melee bonuses as secondary fallback checks. (A minor source discrepancy exists here: Armor Games' official table lists ⁠None⁠ for Archer bonuses, whereas the Disp.cc community guide credits Archers with a +10% bonus against Halberdiers and Battle Mages.) [1][2][3][4][5][6][7][8][9]
+Complete 54-Unit Roster and Faction Design
+When assembling your unit database, avoid pulling numbers from the Fandom Wiki's ⁠Units⁠ page, which retains Warlords: Call to Arms values rather than Warlords 2 revisions—for example, Warlords 1 gave Mounted Spearmen Speed 6, Ranger Armor 50, Flailer Armor 100, and Battle Axeman Damage 60, whereas Warlords 2 rebalanced them to Speed 30, Armor 120, Armor 50, and Damage 120, respectively. The master table below reproduces all 49 entries from Armor Games' official Warlords 2 guide, which combine with the 5 Arnold units to yield the advertised 54-unit roster. [1][2][3][4][5][6][7][8][9]
+Master Specification Table: All 49 Documented Units
+Unit Name
+Faction
+Type
+Price
+Speed
+Armor
+Recharge
+Range
+Damage
+Special Flag
+Passive Attack Bonus
+Spearman
+All
+Melee
+250
+5
+40
+50
+130
+20
+false
++30% vs Archer, Halberdier, Axeman
+Scout
+All
+Melee
+400
+15
+10
+60
+60
+10
+true
++75% vs Archer
+Archer
+All
+Ranged
+500
+2
+15
+70
+1900
+10
+false
+None*
+Halberdier
+All
+Melee
+500
+2
+40
+60
+130
+40
+false
++30% vs Swordsman, Mounted Spearman, Mounted Halberdier
+Ladderman
+All (excl. Arnolds)
+Siege
+500
+6
+40
+100
+120
+40
+true
+None
+Swordsman
+All
+Melee
+600
+3
+100
+87
+100
+35
+false
++50% vs Spearman, Archer
+Axeman
+All
+Melee
+600
+5
+80
+100
+110
+45
+true
++50% vs Halberdier
+Battle Mage
+All
+Ranged
+900
+3
+10
+100
+1000
+50
+false
+None
+Longswordsman
+All
+Melee
+1000
+3
+100
+130
+100
+60
+false
+None
+Mounted Halberdier
+All
+Mounted Melee
+1100
+30
+60
+150
+200
+45
+false
++50% vs Spearman
+Mounted Spearman
+All
+Mounted Melee
+1400
+30
+100
+180
+200
+20
+false
++25% vs Spearman, Archer
+Archmage
+Human Alliance
+Magic Caster
+500
+3
+10
+200
+130
+50
+false
+None
+Hammerman
+Human Alliance
+Melee
+1000
+3
+200
+150
+110
+60
+false
+None
+Trebuchet
+Human Alliance
+Siege
+1000
+2
+140
+180
+700
+150
+false
+None
+King's Guard
+Human Alliance
+Melee
+1600
+4
+120
+150
+130
+90
+false
++30% vs Spearman, Swordsman
+Psionic
+Men of the West
+Magic Caster
+500
+3
+10
+200
+130
+50
+false
+None
+Shieldman
+Men of the West
+Melee
+900
+3
+100
+70
+150
+45
+false
++50% vs Spearman, Archer
+Javelin Thrower
+Men of the West
+Ranged
+1000
+4
+60
+180
+750
+25
+true
+None
+Battering Ram (West)
+Men of the West
+Siege
+1000
+20
+140
+200
+1000
+200
+false
+None
+Farseer
+High Elves
+Magic Caster
+500
+3
+10
+200
+130
+50
+false
+None
+Obelisk
+High Elves
+Siege
+1000
+1
+140
+180
+1000
+220
+false
+None
+Assassin
+High Elves
+Melee
+1300
+10
+10
+120
+210
+10
+false
+None
+Whirler
+High Elves
+Melee
+1600
+5
+100
+160
+160
+35
+false
+None
+Shaman
+Wood Elves
+Magic Caster
+500
+3
+10
+200
+130
+50
+false
+None
+Double Swordsman
+Wood Elves
+Melee
+1000
+4
+100
+150
+130
+35
+false
++50% vs Spearman
+Log Launcher
+Wood Elves
+Siege
+1000
+1
+140
+180
+1700
+100
+false
+None
+Ranger
+Wood Elves
+Ranged
+1300
+2
+120
+120
+1700
+10
+false
+None
+Warlock
+Orcs of the North
+Magic Caster
+500
+3
+10
+200
+130
+50
+false
+None
+Battle Axeman
+Orcs of the North
+Melee
+900
+3
+40
+60
+100
+120
+false
+None
+Catapult (North)
+Orcs of the North
+Siege
+1000
+1
+140
+180
+1000
+200
+false
+None
+Warrior Monk
+Orcs of the North
+Melee
+1100
+10
+80
+140
+225
+45
+true
++20% vs Spearman, Halberdier
+Enchanter
+Orcs of the South
+Magic Caster
+500
+3
+10
+200
+130
+50
+false
+None
+Axe Thrower
+Orcs of the South
+Ranged
+600
+3
+40
+70
+750
+20
+false
+None
+Samurai
+Orcs of the South
+Melee
+1000
+6
+100
+130
+210
+80
+false
+None
+Battering Ram (South)
+Orcs of the South
+Siege
+1000
+20
+140
+200
+1000
+200
+false
+None
+Ice Conjuror
+Mountain Trolls
+Magic Caster
+500
+3
+10
+200
+130
+50
+false
+None
+Rock Thrower
+Mountain Trolls
+Ranged
+800
+3
+40
+70
+750
+20
+false
+None
+Clubber
+Mountain Trolls
+Melee
+900
+10
+80
+120
+110
+45
+true
+None
+Catapult (Trolls)
+Mountain Trolls
+Siege
+1000
+1
+140
+180
+1000
+200
+false
+None
+Giant Troll
+Mountain Trolls
+Melee
+3200
+10
+220
+400
+250
+500
+false
+None
+Raised
+The Undead
+Melee (Summon)
+10
+8
+25
+100
+100
+45
+false
+None
+Necromancer
+The Undead
+Magic Caster
+500
+3
+10
+200
+130
+50
+false
+None
+Skull Launcher
+The Undead
+Siege
+1000
+1
+140
+180
+1700
+250
+false
+None
+Scythe Whirler
+The Undead
+Melee
+1100
+5
+100
+160
+220
+35
+false
++25% vs Spearman, Swordsman
+Flailer
+The Undead
+Melee
+1300
+3
+50
+180
+165
+100
+false
+None
+Fire Tower
+Demons
+Siege
+500
+1
+140
+180
+1000
+100
+false
+None
+Sorceror
+Demons
+Magic Caster
+500
+3
+10
+200
+130
+50
+false
+None
+Spearmaster
+Demons
+Melee
+1200
+6
+130
+130
+130
+45
+false
++50% vs Swordsman
+Giant Demon
+Demons
+Melee
+3200
+5
+220
+400
+160
+500
+false
++50% vs Spearman, Swordsman
+
+*Notes: Primary values from Armor Games' official guide. Halberdier was promoted from a shop-only unit in Warlords 1 to a starting basic unit in Warlords 2, while Orcs of the South begin with Axe Throwers by default and buy Archers separately for 500 gold. Also note two table anomalies to verify in the SWF: Spearman and Swordsman list ⁠Special: false⁠ despite having unlockable special moves, and Battering Rams list ⁠Range: 1000⁠ despite physically ramming doors. [1][2][3][4][5][6][7][8]
+Faction Identity, Unlock Rules, and the 5 Secret Arnold Units
+Each of the 10 playable races carries bespoke art direction, custom voice acting, flavor descriptions, and a dedicated campaign victory epilogue. The Night Elves of Warlords: Call to Arms were renamed High Elves in Warlords 2, though wiki articles still use both labels interchangeably. Distinct cultural silhouettes help players read lanes quickly during hectic battles: Men of the West use a Greco-Roman motif anchored by Shieldmen and Javelin Throwers, while Orcs of the South adopt an Edo-era Japanese aesthetic centered on their Samurai. [1][2][3][4][5][6][7][8]
+Meta-progression unlocks two endgame factions. Completing the campaign with any single starting race unlocks The Demons, who hold 4 northern territories and field elite polearms, a 500-gold Fire Tower siege engine, and the 3,200-gold Giant Demon. Completing the campaign with 3 different races unlocks The Arnolds, an intentionally overpowered Terminator-inspired sci-fi parody faction ("cybernetic organisms from the future") that starts on 4 random territories bordering Wood Elves, Human Alliance, Men of the West, High/Night Elves, Undead, and Orcs of the South. The Arnolds have no Magic Caster and no Ladderman; every unit in their roster is exclusive except the shared Halberdier. [1][2][3][4][5][6][7][8]
+Arnold Unit Name
+Role / Category
+Documented In-Game Behavior
+Numeric Stats Status
+T100 Shotgunner
+Firearm Infantry
+Gun-armed cybernetic soldier.
+Undocumented in public guides; extract from SWF.
+T100 Submachinegunner
+Firearm Infantry
+Gun-armed cybernetic soldier.
+Undocumented in public guides; extract from SWF.
+T100 Minigunner
+Heavy Firearm Infantry
+Rapid-fire heavy gun unit.
+Undocumented in public guides; extract from SWF.
+HK-Tank
+Siege Unit
+Intended armored siege unit; player reports on Armor Games note it fails to damage enemy castles in the original Flash build.
+Undocumented in public guides; extract from SWF.
+HK-Drone
+Siege Unit
+Faster recharge than HK-Tank; fires rapid minigun bursts that melt both troops and enemy fortresses within seconds.
+Undocumented in public guides; extract from SWF.
+
+Magic System and the 18-Spell Matrix
+Warlords 2 divides magic across two distinct unit archetypes. Every fantasy faction can purchase the common Battle Mage (900 gold, 1,000 range, 50 damage), which operates as reliable long-range ranged artillery without the Archer's firing-range complaints. Separately, each of the 9 fantasy races unlocks a unique named Magic Caster (500 gold; identical baseline stats of Speed 3, Armor 10, Recharge 200, Range 130, Damage 50) that serves as a platform for faction-restricted spell upgrades. [1][2][3][4][5]
+Because Magic Casters cast their purchased spells autonomously on the battlefield rather than under direct player targeting, a caster's strategic impact depends heavily on which subset of the 18 spells its race can unlock. Plotting Armor Games' official magic upgrade table reveals sharp spellbook asymmetry across the nine factions. [1][2][3][4][5]
+Implementing all 18 spells requires five engine subsystems beyond basic ranged projectiles: cross-lane entity transfer (Teleport, Tornado), timed status-effect states (Sickness, Weakness, Terror), team-allegiance flipping (Mind Control), corpse-to-entity summoning (Raise Dead), and forced ability activation (Rally). High Elves' Dispell Armour upgrade functions as a systemic counter to the spell layer, granting +10% Armor alongside a chance to nullify incoming magic including Instant Death. [1][2][3][4][5][6][7][8]
+Spell Name
+Gold
+Mechanical Behavior for Engine Implementation
+Teleport
+200
+Relocates a unit instantaneously to a different horizontal lane.
+Teleport (forward)
+250
+Teleports a friendly unit forward along its lane to bypass enemy blockades.
+Light Ball
+300
+Fires a ranged sphere of light dealing direct magic damage.
+Telekinesis
+300
+Lifts an enemy unit into the air and slams it onto the ground.
+Ice Ball
+300
+Launches an ice sphere that knocks back or knocks down struck enemies.
+Fireball
+300
+Summons a fireball that burns enemy targets.
+Impact
+400
+Emits a lane-wide shockwave knocking back or knocking down all enemies in that lane.
+Sickness
+400
+Spreads an infectious disease draining target HP continuously until death.
+Instant Death
+400
+Instantly kills any single enemy—including Siege Engines and Giants—unless negated by Dispell Armour.
+Weakness
+450
+Reduces movement speed, attack speed, and attack power for opposing troops in one lane.
+Lightning Bolt
+500
+Wide-area lightning strike from above that sends units flying or reduces them to ashes.
+Pit
+500
+Opens a floor abyss causing wide-area instant death as troops fall in.
+Tornado
+500
+Sweeps enemy units off the battlefield or blows troops into another lane.
+Rally
+600
+Forces nearby allied units to execute their Special Attacks immediately.
+Ice Block
+600
+Drops a giant ice mass crushing grouped troops (Ice Conjuror exclusive).
+Terror
+600
+Inflicts fear, forcing afflicted enemies to halt and flee rapidly backward.
+Raise Dead
+700
+Reanimates enemy corpses into Raised skeleton warriors (Necromancer exclusive).
+Mind Control
+750
+Converts an enemy unit to turn around and attack its former allies.
+
+Economy, Special Attacks, and the Upgrade Catalog
+Between battles, players allocate kill-earned gold across three non-magic upgrade categories: Special Attacks, General and Siege Equipment, and Faction-Specific Upgrades. Unlike Warlords: Call to Arms, these upgrades are discrete one-time purchases rather than repeatable multi-rank stat bars. [1][2][3][4][5][6]
+Active Special Attacks and Passive Combat Skills
+Seven units can unlock an active Special Attack that powers up a deployed soldier's opening maneuver or first strike to overturn unfavorable matchups. While official feature lists explain that units can be "powered up to perform a special action" and one Kongregate comment hints at holding down the deploy button, public guides do not specify the exact hold duration or secondary input trigger, making it an essential item to verify inside the SWF. An eighth skill upgrade, Archer Kick, gives Archers a melee fallback strike when enemies close inside their minimum firing distance. [1][2][3][4][5][6]
+Upgrade Name
+Gold
+Target Unit(s)
+Mechanical Effect
+Sprint (special)
+100
+Scout, Ladderman
+High-speed dash burst across enemy lines or toward castle walls.
+Shield Bash (special)
+100
+Axeman
+Uses shield to charge into and knock down opposing soldiers.
+Power Throw (special)
+150
+Javelin Thrower
+Takes a running start before hurling a higher-power javelin.
+Vault Attack (special)
+150
+Warrior Monk
+Pole-vaults off staff to deliver an airborne kick.
+Jumping Bash (special)
+150
+Clubber
+Leaps forward into enemies with a heavy knockdown smash.
+Spear Charge (special)
+300
+Spearman
+Fast dash into a high-impact opening thrust (players report it often one-shots Halberdiers).
+Shield Advance (special)
+300
+Swordsman
+Advances crouched behind shield to deflect arrows and ranged projectiles.
+Archer Kick
+400
+Archer
+Enables close-range melee kicks against nearby enemies.
+
+General Equipment, Siege, and Faction-Specific Upgrades
+Universal defensive gear (Helmet, Upgraded Shield, Upgraded Armour) combines with four siege-engine upgrades and ten faction-signature perks. (Note that Korean wiki Namu Wiki mistakenly groups Orcs of the North's Strength Training among magic spells, whereas both Armor Games' official guide and Disp.cc classify it as a 500-gold faction attack upgrade.)
+Upgrade Name
+Gold
+Faction Scope
+Effect & Target Units
+Helmet
+250
+All
++10% Armor for most standard infantry and ranged units.
+Upgraded Shield
+300
+All
++20% Armor for shielded units (Spearman, Swordsman, Mounted Spearman, Javelin Thrower, Spearmaster, Axeman, Flailer, King's Guard).
+Balanced Halberds
+500
+All
++20% Attack for Halberdier.
+Upgraded Armour
+700
+All
++30% Armor for most standard units.
+Rolling Start
+400
+Men of the West
+Increases speed / reduces acceleration prep time for Battering Ram.
+Spiked Log
+500
+Wood Elves (listed All)
++50% Attack for Log Launcher.
+Spiked Ball
+500
+Orcs of the North (listed All)
++50% Attack for Catapult.
+Ice Ball (Siege)
+500
+Mountain Trolls (listed All)
++50% Attack for Catapult.
+Ice Hardened Armour
+200
+Mountain Trolls
++5% Armor plus a chance to deflect arrows (standard units, excl. Giant Troll & Catapult).
+Enchanted Arrows
+200
+High Elves
+Increases Archer attack plus a 10% chance to knock down targets.
+Lighter Armour
+300
+Wood Elves
++20% Movement Speed (standard units, excl. Log Launcher & Shaman).
+Cursed Halberds
+400
+The Undead
+Increases attack plus a 5% on-hit chance to inflict Weakness (Halberdier, Scythe Whirler).
+Folded Steel Sword
+500
+Men of the West
++20% Attack for Swordsman and Longswordsman.
+Strength Training
+500
+Orcs of the North
++20% Attack across faction combat units (Disp.cc excludes Archer & Battle Mage; Armor Games lists melee, siege, and magic).
+Toughened Armour
+500
+Human Alliance
++10% Armor plus knockdown resistance*.
+Dispell Armour
+500
+High Elves
++10% Armor plus chance to dispel magic and Instant Death*.
+Weighted Axe
+600
+Orcs of the South
++25% Attack for Axeman.
+Sharpened Spears
+800
+Demons
++40% Attack for Spearman, Mounted Spearman, Spearmaster (Armor Games table also lists Shieldman).
+
+*Source conflict to verify in SWF: Armor Games' scraped upgrade table lists ⁠Toughened Armour⁠ and ⁠Dispell Armour⁠ as targeting Siege units, Magic Casters, and Giants (likely an inverted exclusion list from the guide's data export), whereas the Disp.cc guide reports the inverse—applying to all faction troops except Magic Casters and Siege engines (Archmage/Trebuchet and Farseer/Obelisk). Because Human Alliance cannot train Giant Trolls or Fire Towers, Disp.cc's exclusion reading aligns far better with actual faction rosters. [1][2][3][4][5][6]
+Campaign Map of Beneril, Territory Progression, and AI Behavior
+The continental map of Beneril comprises 28 fixed territories owned by the 9 map-holding races: each of the 8 base races starts with 3 regions (24 total), while The Demons control 4 northern regions. Every map-holding race owns exactly 1 Castle Siege territory (⁠Si[span_165](start_span)[span_165](end_span)[span_192](start_span)[span_192](end_span)ege Units: true⁠), producing clean campaign arithmetic: any base race conquers 25 enemy regions (28 − 3 = 25, matching Tasselfoot's official Levels 1–25 video walkthrough on Armor Games), The Demons conquer 24 regions (28 − 4 = 24), and The Arnolds begin on 4 randomized territories across central Beneril. Each region functions as a fixed encounter definition with a scripted AI roster ranging from light 3-unit early garrisons such as Darkwood and Dead Marshes to dense 9-unit endgame demon armies in Vorth. [1][2][3][4][5][6]
+Complete 28-Territory Map & Garrison Specification
+Faction (Count)
+Territory Name
+Battle Type
+Enemy Garrison Unit Roster
+Human Alliance (3)
+Acity
+Castle Siege
+Spearman, Swordsman, Archer, Longswordsman, Mounted Spearman, Hammerman
+
+Farreshire
+Field Battle
+Spearman, Axeman, Archer, Halberdier, Archmage
+
+Orthshire
+Field Battle
+Spearman, Swordsman, Archer, Halberdier, King's Guard, Hammerman, Archmage
+Men of the West (3)
+Senshan
+Castle Siege
+Spearman, Axeman, Archer, Halberdier
+
+Roon
+Field Battle
+Spearman, Swordsman, Javelin Thrower, Mounted Spearman, Shieldman
+
+Mylen
+Field Battle
+Spearman, Swordsman, Javelin Thrower, Mounted Halberdier, Halberdier, Shieldman, Psionic
+High Elves (3)
+Isendor
+Castle Siege
+Scout, Axeman, Archer
+
+Chan
+Field Battle
+Spearman, Swordsman, Archer, Scout, Assassin, Farseer
+
+Azzitha
+Field Battle
+Swordsman, Archer, Battle Mage, Whirler, Assassin
+Wood Elves (3)
+Eastern Forest
+Castle Siege
+Spearman, Swordsman, Archer, Battle Mage, Halberdier, Mounted Halberdier, Double Swordsman
+
+Darkwood
+Field Battle
+Spearman, Axeman, Archer
+
+Woodland
+Field Battle
+Spearman, Swordsman, Archer, Halberdier, Ranger, Shaman
+Orcs of the North (3)
+Chogoth
+Castle Siege
+Spearman, Axeman, Archer, Battle Axeman
+
+Goroth
+Field Battle
+Spearman, Swordsman, Archer, Battle Axeman, Warrior Monk, Warlock
+
+Thareth
+Field Battle
+Spearman, Swordsman, Archer, Battle Axeman, Mounted Spearman, Warrior Monk
+Orcs of the South (3)
+Nartoth
+Castle Siege
+Spearman, Swordsman, Axe Thrower, Longswordsman, Samurai, Enchanter
+
+Arragas
+Field Battle
+Spearman, Axeman, Axe Thrower, Halberdier
+
+Barrock
+Field Battle
+Spearman, Swordsman, Axe Thrower, Samurai
+Mountain Trolls (3)
+Chogro
+Castle Siege
+Spearman, Swordsman, Archer, Longswordsman
+
+Trajeck
+Field Battle
+Spearman, Swordsman, Archer, Clubber, Ice Conjuror
+
+Battakka
+Field Battle
+Axeman, Swordsman, Archer, Giant Troll, Ice Conjuror
+The Undead (3)
+Forest of the Damned
+Castle Siege
+Halberdier, Swordsman, Archer, Scythe Whirler
+
+Dead Marshes
+Field Battle
+Halberdier, Axeman, Archer
+
+Dead Plains
+Field Battle
+Spearman, Halberdier, Flailer, Mounted Halberdier, Necromancer
+The Demons (4)
+Sath
+Castle Siege
+Spearman, Swordsman, Archer, Mounted Spearman, Spearmaster, Sorceror
+
+Othok
+Field Battle
+Spearman, Swordsman, Longswordsman, Axeman, Sorceror
+
+Thray
+Field Battle
+Spearman, Swordsman, Archer, Mounted Spearman, Battle Mage, Spearmaster, Giant Demon
+
+Vorth
+Field Battle
+Spearman, Swordsman, Longswordsman, Mounted Spearman, Mounted Halberdier, Halberdier, Spearmaster, Giant Demon, Sorceror
+
+Source: Territory list, siege flags, and enemy rosters from Armor Games' official Warlords 2 guide. Unlike its sequel Warlords: Epic Conflict, AI factions in Warlords 2 do not conquer one another across the strategic map, though post-launch patches allow enemies to launch counter-sieges against player castles at higher difficulties.
+In tactical combat, player reports indicate that the AI evaluates player spawns reactively, deploying counter-units from the territory's roster and firing its own ⁠Q⁠ Full Charges. On harder difficulty settings—especially after the Armor Games balance update that boosted higher difficulties and Demon strength—players report steep spawn-rate pressure, with forum players describing siege defenders fielding roughly three times as many troops as the attacker. At the same time, the AI exhibits clear heuristic blind spots: when pressured by High Elf Assassin waves, it responds by deploying its heaviest unique units (Giant Trolls or Giant Demons), feeding expensive high-cooldown targets straight into two-hit Assassin kills. [1][2][3]
+Known Original Quirks, Balance Exploits, and Replica Design Decisions
+With 54 asymmetrical units built by a small Flash team in 2010, Warlords 2 accumulated several notorious community exploits and engine rough edges. A well-crafted replica should separate intentional game feel from genuine bugs—keeping contentious meta quirks toggleable under a Classic Mode while fixing outright defects unconditionally. [1][2][3]
+Original Behavior / Quirk
+Reported Cause in Original Game
+Recommended Replica Strategy
+Single-Lane Autosend Spam
+Stacking all spawns into one lane creates a critical-mass blob that lower-difficulty AI struggles to break.
+Keep Autosend as a QoL toggle, but teach Modernized AI to concentrate counter-spawns or lane-wide AoE spells on overloaded lanes.
+Halberdier vs. Cavalry Inversion
+Cavalry contact knockback bowls over lone Halberdiers before their slower swing lands, requiring 2–3 stacked Halberdiers to realize their +30% bonus.
+Keep cavalry knockback feel, but in Modernized Mode grant Halberdiers a braced anti-cavalry priority frame so 1v1 counters work reliably.
+Archer Minimum-Range Dead Zone
+Archers refuse to fire below a large minimum distance and march straight into melee combat.
+Retain a compact minimum range so Archer Kick stays meaningful, while tightening the dead zone or adding a visual range cue.
+Autonomous Magic Casters
+Casters have only 10 Armor and 200 Recharge, casting unlocked spells randomly without player timing.
+Offer an optional cast-priority toggle or guaranteed opening cast at safe range in Modernized Mode while keeping hands-off lane controls.
+Assassin & Shieldman Cheese
+Assassins drop Giants in two hits while AI keeps spawning Giants; Men of the West Shieldmen's arrow deflection plus 70 Recharge dominates Hardest mode.
+Cap Assassin execution scaling against Giants in Modernized Mode and adjust AI heuristics to counter Assassins with Battle Mages or Spear Charges.
+HK-Tank Siege Bug
+Player reports indicate The Arnolds' HK-Tank fails to deal damage to enemy castles, forcing HK-Drone spam.
+Unconditional fix: Ensure HK-Tank attacks properly damage castle walls and gates.
+2-Player Campaign No-Save
+Leaving a 2-player campaign discarded progress with no save-slot persistence.
+Unconditional fix: Persist 2-player campaign state alongside single-player saves.
+Portal-Exclusive Race Locks
+Sponsor deals locked selected factions (such as Men of the West, Undead, or portal-branded races) to Armor Games or Kongregate, breaking later preservation copies.
+Unconditional fix: Remove all domain locks; unlock all 8 base races immediately and preserve Demons (1 win) and Arnolds (3 wins) as clean in-game unlocks.
+
+Engineering Gaps and How to Recover Missing Exact Constants
+No public guide, wiki, or developer post documents every low-level formula required for a frame-accurate 1:1 port. Rather than guessing and introducing subtle pacing drift, treat the following eight items as explicit engineering unknowns to inspect before locking your balance sheet:
+Because the original Flash ⁠.swf⁠ binaries (⁠warlords-2-rise-of-demons-6999.swf⁠ on Armor Games' cache and ⁠554294_warlords2.swf⁠ on Newgrounds) remain archived and playable through the Ruffle Flash emulator, the most reliable engineering workflow is to playtest the original directly for game-feel calibration and audit its ActionScript constants (just as community trainers confirmed the ⁠0x14⁠ = 20 charge threshold) as a clean-room behavioral specification while authoring original code, artwork, and audio for your replica. [1][2][3]
+
+1. https://warlordssieres.fandom.com/wiki/Warlords_2:_Rise_of_Demons (Warlords 2: Rise of Demons)
+2. https://jayisgames.com/review/warlords-2-rise-of-demons.php (Warlords 2: Rise of Demons - Walkthrough, Tips, Review)
+3. https://warlordssieres.fandom.com/wiki/Beneril (Beneril - Warlords: Call to Arms Wiki - Fandom)
+4. https://armorgames.com/guide/warlords-2-rise-of-demons-game-guide-and-walk-through (Warlords 2 - Rise of Demons - Armor Games)
+5. https://armorgames.com/play/6999/warlords-2-rise-of-demons (Warlords 2: Rise of Demons - Play on Armor Games)
+6. https://gamelog.gg/games/warlords-2-rise-of-demons (Warlords 2: Rise of Demons (2010) - Gamelog)
+7. https://jayisgames.com/review/warlords-2-rise-of-demons.php (Warlords 2: Rise of Demons - Walkthrough, Tips, Review)
+8. https://armorgames.com/guide/warlords-2-rise-of-demons-game-guide-and-walk-through (Warlords 2 - Rise of Demons - Armor Games)
+9. https://www.newgrounds.com/wiki/games/medal-games/warlords-2-rise-of-demons (Newgrounds Wiki - Warlords 2 Rise of Demons)
+10. https://disp.cc/b/Little-Games/1IGF ([策略模擬]領主之戰2-惡魔崛起（Warlords 2: Rise of Demons）)

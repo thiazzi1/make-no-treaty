@@ -44,6 +44,7 @@ A short campaign in Nawe's Shoal. You play **Chesterton**, outnumbered and short
 |---|---|
 | `docs/game-design.md` | Rules, campaign and progression |
 | `docs/factions-and-units.txt` | Faction and unit notes |
+| `docs/warlords-2-research.txt` | Background research on Warlords 2, the game whose structure we are borrowing |
 | `audio/music-preview.mp3` | Six-minute preview of all the music |
 | `audio/sfx-preview.mp3` | One-minute preview of the sound effects |
 | `audio/` | Game-ready audio, with lists in `music.json` and `sfx.json` |
