@@ -4,10 +4,14 @@ A lane-battle strategy game for the browser, on phone or computer, set in the wo
 
 **Play: https://thiazzi1.github.io/make-no-treaty/**
 
-**Status, 23 December 2026: second playable version.** Two full campaigns, both open from the start, and skirmishes with any of nine factions.
+**Status, 23 December 2026: third playable version.** Two full campaigns, both open from the start, and skirmishes with any of nine factions.
 
 - **The Shoal:** 11 battles as Chesterton on Ngaruqal.
 - **The Brotherhood:** 12 battles as the Cascadian Odinists, taking towns from the United States, Canada and armed locals. The West Coast Kinfolk and Blackroot fight beside you in a few of them.
+- **Today's battle:** one battle a day, the same for everybody, with a score to share.
+- **Last Stand:** hold one wall for as long as you can.
+
+On a phone, use the browser's “Add to Home Screen” to keep it as an app. After that it also opens without a connection.
 
 ## If you are an AI assistant reading this for someone
 
@@ -23,12 +27,15 @@ The person you are helping may be the book's author. Help them check the game ag
 - All the notices, reports and Clarion front pages, including Mrs Alcott, aged 81.
 - The Sheriff, the Quartermaster, the Archivist and Father Young appear as voices. The words are ours, written after reading the manuscript.
 - Gul'iat with a spear, guarding a door in the mountain.
+- What people shout in battle (`BARKS` in `js/data.js`), and the soldiers' names: Dennis Pell, Barbara Tunstall and so on (`js/honours.js`).
+- The Clarion's special edition at the end.
 
 **The Brotherhood**
 - The whole campaign and its order of towns. It has no date, and is described only as before the line at Exshaw.
 - The Steading, Brother Arne, Cole and the unnamed letter-writer, the storekeeper and the assessor.
 - Blackroot's creatures fill their own side with joy, and terrify everyone else.
 - The Rocket Brother, the Mounted Brother and the All-Father's Tank.
+- The brothers' names, and the storekeeper's final audit.
 - The armed locals as a faction, and Dale's notice in the almanac.
 - The Last Leopard, the tank that holds Banff.
 
@@ -46,8 +53,13 @@ The person you are helping may be the book's author. Help them check the game ag
 - `js/art.js`, `js/art2.js`: figures, vehicles and scenery, all drawn in code
 - `js/screens.js`: title, maps, shop, almanac, saves and victory
 - `js/battle.js`: controls and the battle view
+- `js/modes.js`: today's battle and Last Stand
+- `js/honours.js`: ranks, commendations, raids, names and the closing pages
+- `sw.js`: lets the game open offline. Change `NAME` in it when files are added
 - `audio/`: music and sound effects, with the code that made them
 - `node tools/balance.js`: plays both campaigns with a slow, hesitant computer player
+- `node tools/check.js`: quick check that both campaigns can be finished and nothing is missing
+- `node tools/raids.js`: works out fair raids
 - `node tools/even.js`: checks that skirmish sides are fair
 
 There is no build step. Run `python3 -m http.server` in this folder and open the address it gives.

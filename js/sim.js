@@ -73,7 +73,7 @@ class Battle {
     if (u.dying) return; u.dying = 1;
     if (u.d.passive && this.convoy) { this.convoy.stopped++; if (this.convoy.stopped >= this.convoy.need) this.end(true, 'convoy'); }
     if (src && src.d.frenzy && src.hp > 0 && this.side[src.side].mods.fury) src.hp = Math.min(src.max, src.hp + 35);
-    u.hp = 0; const s = 1 - u.side; this.side[u.side].lost++; this.side[s].felled[u.id] = (this.side[s].felled[u.id] || 0) + 1; if (src) { const T = this.side[src.side].stopped; T[src.id] = (T[src.id] || 0) + 1; }
+    u.hp = 0; const s = 1 - u.side; this.side[u.side].lost++; this.side[s].felled[u.id] = (this.side[s].felled[u.id] || 0) + 1; if (src) { const T = this.side[src.side].stopped; T[src.id] = (T[src.id] || 0) + 1; src.k = (src.k || 0) + 1; if (!src.side && !src.d.vehicle && src.k > (this.star ? this.star.k : 0)) this.star = { id:src.id, k:src.k }; }
     this.side[s].kills = Math.min(this.chargeNeed(s), this.side[s].kills + (u.d.big ? 4 : 1));
     if (s === 0) this.gold += u.d.bounty; this.ev.push({ e:'die', u, src, gold:s === 0 ? u.d.bounty : 0 });
     if (u.d.boss) this.end(true, 'boss');
