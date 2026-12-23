@@ -44,6 +44,7 @@ This describes the second playable version. Numbers live in `js/data.js`.
 | Prayer is real but is not a spell | It takes seconds to settle, then cancels dread and weakens demons. Sometimes one falters, unpredictably |
 | Demonic troops cooperate badly with ordinary ones | They unsettle their own side's soldiers too |
 | Marsh warriors do not kill fleshwalkers alone | Their spears slow monsters and open them up for everyone else |
+| Blackroot's creatures delight their own side | Nearby Odinists move and shoot faster, but aim worse |
 | Blackroot's creatures are unstable | They surge, stop and fall apart faster |
 | Odinist fraternal solidarity | Brothers side by side do more damage |
 

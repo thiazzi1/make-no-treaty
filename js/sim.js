@@ -91,10 +91,11 @@ class Battle {
     if (this.slideAt !== null && this.t > this.slideAt) { if (!this.slide) { this.slide = { lane:Math.floor(this.rnd() * LANES), at:this.t + 4 }; this.ev.push({ e:'rumble', lane:this.slide.lane }); } else if (this.t > this.slide.at) { const l = this.slide.lane; this.ev.push({ e:'slide', lane:l }); for (const u of [...this.units]) if (u.lane === l && u.x > 230 && u.x < 770) this.hurt(u, u.d.big ? 260 : 220, null, { ap:1 }); this.slide = null; this.slideAt = this.t + 15 + this.rnd() * 6; } }
     const U = this.units, chants = U.filter(u => u.d.chant && u.hp > 0), priests = U.filter(u => u.d.pray && u.hp > 0), scary = U.filter(u => u.d.dread && u.hp > 0);
     for (const u of U) {
-      u.hal = 0; u.safe = 0; u.dread = 0; u.hasty = chants.some(p => p !== u && p.side === u.side && Math.abs(p.lane - u.lane) <= 1 && Math.abs(p.x - u.x) < p.d.chant);
+      u.hal = 0; u.safe = 0; u.dread = 0; u.glad = 0; u.hasty = chants.some(p => p !== u && p.side === u.side && Math.abs(p.lane - u.lane) <= 1 && Math.abs(p.x - u.x) < p.d.chant);
       for (const p of priests) if (Math.abs(p.lane - u.lane) <= 1 && Math.abs(p.x - u.x) < p.d.pray * (this.side[p.side].mods.litany ? 1.3 : 1)) { const k = Math.min(1, p.age / (this.side[p.side].mods.litany ? 3 : 5)); if (p.side === u.side) u.safe = Math.max(u.safe, k); else if (u.d.demon && k > u.hal) { u.hal = k; u.by = p; } }
       if (!u.d.demon) for (const s of scary) {
         const near = Math.abs(s.x - u.x) < s.d.dread * (s.side === u.side ? .5 : 1) && Math.abs(s.lane - u.lane) <= (s.d.big && s.side !== u.side ? 1 : 0);
+        if (near && s.side === u.side && s.d.f === 'blackroot' && (u.d.f === 'odinist' || u.d.f === 'blackroot')) { u.glad = 1; continue; } // their own side feels wonderful
         if (near) u.dread = Math.max(u.dread, (s.side === u.side ? .3 : s.d.big ? .6 : .4) * (u.d.brave ? 1 - u.d.brave : 1));
       }
       u.dread *= 1 - u.safe;
@@ -111,13 +112,13 @@ class Battle {
     if (u.slowT > 0) u.slowT -= dt; if (u.weakT > 0) u.weakT -= dt; if (u.supT > 0) u.supT -= dt;
     if (d.decay && u.age > 4) { u.hp -= d.decay * dt; if (u.hp <= 0) return this.kill(u, null); }
     if (u.stag > 0) { u.stag = Math.max(0, u.stag - dt); return; }
-    let sp = d.speed * (u.slowT > 0 ? 1 - u.slow : 1) * (u.supT > 0 ? 1 - u.sup : 1) * (1 - u.dread * .35) * (u.hasty ? 1.25 : 1);
+    let sp = d.speed * (u.slowT > 0 ? 1 - u.slow : 1) * (u.supT > 0 ? 1 - u.sup : 1) * (1 - u.dread * .35) * (u.hasty ? 1.25 : 1) * (u.glad ? 1.2 : 1);
     const G = this.ground; if (G.mud && G.mud.includes(u.lane) && d.f !== 'tluwa') sp *= .6; if (G.snow && !d.snowshoes && !d.demon && !(m.skis && d.f === 'odinist')) sp *= d.vehicle ? .92 : .8;
     const wild = d.frenzy && u.hp < u.max / 2; if (wild) sp *= 1.35;
     if (d.surge) { u.surgeT = (u.surgeT ?? 2) - dt; if (u.surgeT < -1.1) u.surgeT = 2.4 + this.rnd() * 2; sp *= u.surgeT < 0 ? 2.6 : .62; }
     if (d.burst) { u.surgeT = (u.surgeT ?? 6) - dt; if (u.surgeT < -.7) u.surgeT = 5 + this.rnd() * 3; if (u.surgeT < 0) sp *= 3.6; if (u.hp < u.max / 2 && this.side[1 - u.side].mods.slingshot && !u.slung) { u.slung = 1; u.stag = 4; this.ev.push({ e:'sling', u }); } }
     const sight = !d.shot || !G.fog || d.fogsight ? 1 : (m.optics && u.id === 'sworn') ? 1 : .55, range = d.range * sight * (m.optics && u.id === 'sworn' ? 1.15 : 1);
-    const haste = (wild ? 1.35 : 1) * (d.surge && u.surgeT < 0 ? 1.4 : 1) * (1 - u.dread * .6) * (m.bench && d.f === 'chesterton' ? 1.15 : 1) * (u.slowT > 0 ? .85 : 1);
+    const haste = (u.glad ? 1.3 : 1) * (wild ? 1.35 : 1) * (d.surge && u.surgeT < 0 ? 1.4 : 1) * (1 - u.dread * .6) * (m.bench && d.f === 'chesterton' ? 1.15 : 1) * (u.slowT > 0 ? .85 : 1);
     u.cd -= dt * haste;
     const [t, dist] = this.front(u), reach = 20 + (t && t.d.big ? 14 : 0) + (d.big ? 8 : 0), touching = t && dist <= Math.max(reach, d.shot ? 0 : Math.min(range, 60));
     u.cov = d.kind === 'M' ? this.cover[u.lane].find(c => Math.abs(c.x - (u.x + u.dir * 20)) < 14) || null : null;
@@ -165,7 +166,7 @@ class Battle {
   }
   fire(u, t) { u.cd = u.d.rate * (.9 + this.rnd() * .2); u.atk = 0; this.shoot(u, t, u.d.dmg, u.d.shot); this.ev.push({ e:'fire', u, k:u.d.shot }); }
   shoot(u, t, dmg, k) {
-    const acc = u.d.acc * (1 - u.dread * .7) * (u.d.kind === 'A' && u.move ? .92 : 1), v = { rifle:1700, mg:1700, rail:4200, arrow:470, bolt:620, javelin:430, shotgun:1500, rocket:620, shell:1500, cannon:1500, mortar:330, bottle:300 }[k];
+    const acc = u.d.acc * (u.glad ? .85 : 1) * (1 - u.dread * .7) * (u.d.kind === 'A' && u.move ? .92 : 1), v = { rifle:1700, mg:1700, rail:4200, arrow:470, bolt:620, javelin:430, shotgun:1500, rocket:620, shell:1500, cannon:1500, mortar:330, bottle:300 }[k];
     if (u.d.lob) { this.shots.push({ k:'grenade', look:k, x:u.x, x0:u.x, lane:u.lane, y:u.y, tx:t.x + (t.move ? t.dir * 22 : 0) + (this.rnd() - .5) * 44, v, src:u, dir:u.dir, r:u.d.blast, dm:dmg }); return; }
     this.shots.push({ k, x:u.x + u.dir * 18, x0:u.x, lane:u.lane, y:u.y, t, hit:this.rnd() < acc * (this.side[u.side].mods.optics && u.id === 'sworn' ? 1.12 : 1), dmg, v, src:u, dir:u.dir, pierce:u.d.pierce && k !== 'javelin' ? u.d.pierce : 0, done:[], tx:t.x });
   }

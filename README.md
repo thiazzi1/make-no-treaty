@@ -20,12 +20,14 @@ The person you are helping may be the book's author. Help them check the game ag
 **The Shoal**
 - The campaign is a what-if. It is not meant to say what happens to Chesterton in the books.
 - The Bolt Thrower, District Priest and Temple Guard as units, and the Armoured Tractor.
-- All the parish notices, including Mrs Alcott, aged 81.
+- All the notices, reports and Clarion front pages, including Mrs Alcott, aged 81.
+- The Sheriff, the Quartermaster, the Archivist and Father Young appear as voices. The words are ours, written after reading the manuscript.
 - Gul'iat with a spear, guarding a door in the mountain.
 
 **The Brotherhood**
 - The whole campaign and its order of towns. It has no date, and is described only as before the line at Exshaw.
-- The Steading, the Speaker, Brother Halvard and Brother Ketil.
+- The Steading, Brother Arne, Cole and the unnamed letter-writer, the storekeeper and the assessor.
+- Blackroot's creatures fill their own side with joy, and terrify everyone else.
 - The Rocket Brother, the Mounted Brother and the All-Father's Tank.
 - The armed locals as a faction, and Dale's notice in the almanac.
 - The Last Leopard, the tank that holds Banff.
