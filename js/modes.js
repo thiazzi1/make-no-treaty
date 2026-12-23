@@ -4,6 +4,8 @@ const TWISTS = {
   fog:['Thick fog','Nobody can shoot far.'], mud:['Everything is mud','Every lane is a bog.'], snow:['Deep snow','Everyone on foot is slow.'], rush:['Everybody out','Both sides muster much faster.'],
   few:['Short-handed','Each side has only three kinds of unit.'], horn:['Itchy trumpet','A Full Charge takes only eight stops.'], big:['Big day','Each side starts with its largest unit already walking.'], drums:['Careless storage','All the cover is fuel drums.'], slide:['Loose mountain','Avalanches, and plenty of them.'], none:['Fair fight','No tricks today.'],
 };
+// How strong the enemy is on each of the first 400 days, worked out in advance so that every day is winnable and nobody's phone has to do it.
+const DAYK = [.5,.62,.75,.87,1,1.15,1.32,1.55], DAYS = '1751343547426261543465700473532407426413773011012453144144343344646341474144263326052245520372254733257063240047464671744534447305342456325543510203455664533621257613463136322033140547523130075072316321452466673052307744373654765133323544365233555567434204735240243332556235162077564146733517763144311715014434733443375336116461156433535134155101463160573224414635032310331732177325644417353256375156';
 const dayNow = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - DAY0) / 864e5) + 1; };
 const heavy = f => [...FACTIONS[f].roster].sort((a, b) => UNITS[b].muster - UNITS[a].muster)[0];
 const weigh = id => { const d = UNITS[id]; return d.price > 1500 ? .4 : d.muster > 12 ? .8 : d.muster > 7 ? 1.3 : d.muster > 4 ? 2.4 : 5; };
@@ -14,7 +16,7 @@ function today(n = dayNow()) {
   const scene = tw === 'snow' ? pickOf(['bavaria','mountain','banff']) : tw === 'slide' ? 'avalanche' : tw === 'fog' ? pickOf(['border','forest','marsh','blackwood']) : pickOf(Object.keys(SKNAME));
   const three = f => { const R = [...FACTIONS[f].roster].sort((a, b) => UNITS[a].muster - UNITS[b].muster); return [R[0], R[1 + Math.floor(r() * (R.length - 2))], R[R.length - 1]]; };
   const ground = { ...(SKGROUND[scene] || {}) }; if (tw === 'fog') ground.fog = 1; if (tw === 'mud') ground.mud = [0, 1, 2, 3, 4]; if (tw === 'slide') ground.avalanche = 1;
-  return { n, me, foe, type, tw, scene, ground, cover:tw === 'drums' ? ['drums'] : SKCOVER[scene] || ['wall','log','rock'], mine:tw === 'few' ? three(me) : undefined, theirs:tw === 'few' ? three(foe) : undefined, k:tw === 'rush' ? 1.7 : 1 };
+  return { n, me, foe, type, tw, scene, ground, cover:tw === 'drums' ? ['drums'] : SKCOVER[scene] || ['wall','log','rock'], mine:tw === 'few' ? three(me) : undefined, theirs:tw === 'few' ? three(foe) : undefined, k:tw === 'rush' ? 1.7 : 1, ek:DAYK[DAYS[n - 1] ?? 4] };
 }
 const dailyLog = () => { const d = store.get('mnt2-daily') || {}; return d.n === dayNow() ? d : { n:dayNow(), best:0, tries:0, streak:d.n === dayNow() - 1 && d.tries ? d.streak || 1 : 0 }; };
 function dailyStrip() { const t = today(), d = dailyLog(); return `<button id="today"><span class="vs"><img src="${icon(FACTIONS[t.me].roster[0])}" alt=""><img class="flip" src="${icon(FACTIONS[t.foe].roster[0])}" alt=""></span><span><b>Today's battle, no. ${t.n}</b>${FACTIONS[t.me].name} v ${FACTIONS[t.foe].name}. ${TWISTS[t.tw][0]}.${d.tries ? ` <em>Best ${d.best.toLocaleString('en-GB')}</em>` : ''}</span></button>`; }
@@ -24,7 +26,7 @@ function dailyPage() {
   $('skBody').onclick = null; $('skGo').onclick = dailyFight; $('skNo').onclick = () => show('title');
 }
 function dailyFight() {
-  const t = today(); fight({ type:t.type, time:t.type === 'siege' ? 130 : t.type === 'defend' ? 90 : 110, wall:t.type === 'siege' ? 1500 : t.type === 'defend' ? 2600 : 0, scene:t.scene, ground:t.ground, cover:t.cover, chargeAt:t.tw === 'horn' ? 8 : 0, rnd:rng(t.n * 104729), left:force(t.me, 0, t.k, t.mine), right:force(t.foe, 1, t.k, t.theirs) }, { tip:`${TWISTS[t.tw][0]}. ${TWISTS[t.tw][1]}`, track:THEME[t.me], quit:() => show('title'), done:b => dailyDone(t, b) });
+  const t = today(); fight({ type:t.type, time:t.type === 'siege' ? 130 : t.type === 'defend' ? 90 : 110, wall:t.type === 'siege' ? 1500 : t.type === 'defend' ? 2600 : 0, scene:t.scene, ground:t.ground, cover:t.cover, chargeAt:t.tw === 'horn' ? 8 : 0, rnd:rng(t.n * 104729), left:force(t.me, 0, t.k, t.mine), right:force(t.foe, 1, t.k * t.ek, t.theirs) }, { tip:`${TWISTS[t.tw][0]}. ${TWISTS[t.tw][1]}`, track:THEME[t.me], quit:() => show('title'), done:b => dailyDone(t, b) });
   if (t.tw === 'big') { B.spawn(0, heavy(t.me), 1, true); B.spawn(1, heavy(t.foe), 3, true); }
 }
 function dailyDone(t, b) {
