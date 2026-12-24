@@ -1,14 +1,15 @@
 // The rules. One device (the host) runs this for everybody. It never touches the screen, so it can also be tested on its own.
-const RULES = { speed:172, sight:330, beastSight:390, darkSight:125, reach:74, killReach:78, cool:24, sab:28, boiler:45, bellWait:15, meet:90, voteAfter:8, jobs:6, max:10 };
+const RULES = { speed:172, sight:330, beastSight:390, darkSight:125, reach:74, killReach:78, cool:24, sab:28, boiler:45, bellWait:15, meet:90, voteAfter:8, jobs:6, max:10, looks:16, gate:120, raidFirst:32, raidGap:42, raidLen:34, shot:.24 };
+const FOES = [{ hp:1, time:15, hit:4 },{ hp:2, time:13, hit:5 },{ hp:2, time:8.5, hit:6 },{ hp:6, time:10, hit:11 }]; // levy, warrior, demoniac, fleshwalker: shots to stop, seconds to reach the wall, damage
 const FOLK = ['Dennis','Barbara','Colin','Maureen','Keith','Graham','Pat','Trevor','Wendy','Derek','Norman','Janet','Clive','Hazel','Malcolm','Jean'];
 const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 class Game {
-  constructor(o = {}) { this.rnd = o.rnd || Math.random; this.size = o.size || 8; this.beasts = o.beasts || 0; this.seats = []; this.phase = 'lobby'; this.t = 0; this.rosV = 1; this.round = 0; this.clearRound(); }
-  clearRound() { this.bodies = []; this.sabo = null; this.sabWait = 0; this.bellT = RULES.bellWait; this.log = []; this.ev = []; this.meet = null; this.out = null; this.over = null; this.clock = 0; this.done = 0; this.need = 1; this.valves = [0, 0]; }
+  constructor(o = {}) { this.rnd = o.rnd || Math.random; this.size = o.size || 8; this.beasts = o.beasts || 0; this.seats = []; this.phase = 'lobby'; this.t = 0; this.rosV = 1; this.round = 0; this.raids = 0; this.clearRound(); }
+  clearRound() { this.bodies = []; this.sabo = null; this.sabWait = 0; this.bellT = RULES.bellWait; this.log = []; this.ev = []; this.meet = null; this.out = null; this.over = null; this.clock = 0; this.done = 0; this.need = 1; this.valves = [0, 0]; this.raid = null; this.raidT = RULES.raidFirst; }
   pick(a) { return a[Math.floor(this.rnd() * a.length)]; }
   shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   // ---------- seats ----------
-  freeLook(want) { const used = this.seats.map(s => s.look); if (want >= 0 && want < RULES.max && !used.includes(want)) return want; return [...Array(RULES.max).keys()].find(i => !used.includes(i)) ?? 0; }
+  freeLook(want) { const used = this.seats.map(s => s.look); if (want >= 0 && want < RULES.looks && !used.includes(want)) return want; return this.pick([...Array(RULES.looks).keys()].filter(i => !used.includes(i))); }
   freeName(n) { n = String(n || 'Somebody').replace(/[<>&"]/g, '').trim().slice(0, 12) || 'Somebody'; let m = n, k = 2; while (this.seats.some(s => s.name.toLowerCase() === m.toLowerCase())) m = n.slice(0, 10) + ' ' + k++; return m; }
   humans() { return this.seats.filter(s => s.token).length; }
   sit(token, name, look) { // returns the seat number, or -1 if there is no room
@@ -19,7 +20,7 @@ class Game {
     const s = this.seats[i]; s.token = token; s.bot = false; const n = this.freeName(name); this.note(`${n} has taken over from ${s.name}.`); s.name = n; s.tp++; this.rosV++; return i;
   }
   leave(i) { const s = this.seats[i]; if (!s) return; if (this.phase === 'lobby') { this.seats.splice(i, 1); this.rosV++; return true; } s.bot = true; this.wake(s); this.rosV++; return false; }
-  blank(o) { return { beast:false, alive:true, x:0, y:0, f:1, m:0, jobs:[], cool:0, form:0, hole:-1, bells:1, tp:0, ai:null, ...o }; }
+  blank(o) { return { beast:false, alive:true, x:0, y:0, f:1, m:0, jobs:[], cool:0, form:0, hole:-1, bells:1, shotAt:-9, shotN:0, tp:0, ai:null, ...o }; }
   // ---------- a round ----------
   start() {
     this.clearRound(); this.seats = this.seats.filter(s => s.token && !(s.bot && s.gone)); while (this.seats.length < Math.max(4, this.size)) { const n = this.pick(FOLK.filter(n => !this.seats.some(s => s.name.toLowerCase() === n.toLowerCase()))); this.seats.push(this.blank({ token:null, name:n, look:this.freeLook(-1), bot:true })); }
@@ -40,6 +41,7 @@ class Game {
     if (this.phase === 'out') { if ((this.t -= dt) <= 0) { this.out = null; if (!this.check()) { this.phase = 'play'; this.bellT = RULES.bellWait; this.seats.forEach(s => { if (s.beast) s.cool = Math.max(s.cool, 18); if (s.ai) { s.ai.goal = null; s.ai.with = {}; s.ai.ready = 0; } }); } } return; }
     this.bellT = Math.max(0, this.bellT - dt); this.sabWait = Math.max(0, this.sabWait - dt); this.valves = this.valves.map(v => Math.max(0, v - dt));
     if (this.sabo && this.sabo.k === 'boiler' && (this.sabo.t -= dt) <= 0) return this.finish('beasts', 'The boiler went up, and took the canteen with it.');
+    this.stepRaid(dt); if (this.phase !== 'play') return;
     for (const s of this.seats) { s.form = Math.max(0, s.form - dt); if (s.beast && s.alive && s.hole < 0) s.cool = Math.max(0, s.cool - dt); }
     for (const s of this.seats) { if (s.bot && this.phase === 'play') this.think(s, dt); } if (this.phase === 'play') this.check();
   }
@@ -48,6 +50,19 @@ class Game {
     if (!b) return this.finish('village', 'Every Fleshwalker has been found.'); if (b >= v) return this.finish('beasts', 'There are not enough villagers left to stop them.'); if (this.done >= this.need) return this.finish('village', 'All the jobs are done, and the sun is coming up.'); return false;
   }
   finish(who, why) { this.over = { who, why }; this.phase = 'over'; this.emit({ e:'over', who }); return true; }
+  // ---------- raids on the wall ----------
+  stepRaid(dt) {
+    if (!this.raid) { if (!(this.sabo && this.sabo.k === 'boiler') && (this.raidT -= dt) <= 0) { const n = this.alive().length; this.raid = { g:Math.floor(this.rnd() * 2), hp:RULES.gate, t:0, f:[], n:0, total:Math.round(9 + n * 2 + this.seats.filter(s => s.token && !s.bot && s.alive).length * 5), next:4 }; this.raids++; this.emit({ e:'raid', g:this.raid.g }); this.seats.forEach(s => { if (s.ai && s.ai.goal && !/tell|chase|burrow|fix/.test(s.ai.goal.k)) s.ai.goal = null; }); } return; }
+    const R = this.raid; R.t += dt;
+    if (R.n < R.total && (R.next -= dt) <= 0) { const p = R.n / R.total, r = this.rnd(), k = R.n === R.total - 1 ? 3 : p < .3 ? (r < .8 ? 0 : 1) : p < .65 ? (r < .45 ? 0 : r < .8 ? 1 : 2) : (r < .25 ? 0 : r < .6 ? 1 : r < .93 ? 2 : 3); R.f.push({ n:++R.n, k, x:.1 + this.rnd() * .8, d:1, hp:FOES[k].hp, w:0 }); R.next = this.rnd() < .4 ? .15 : RULES.raidLen / R.total * (.8 + this.rnd() * 1.6); }
+    for (const f of R.f) { if (f.d > 0) f.d = Math.max(0, f.d - dt / FOES[f.k].time); else if ((f.w -= dt) <= 0) { f.w = 1.3; R.hp -= FOES[f.k].hit; this.emit({ e:'gate', g:R.g }); } }
+    if (R.hp <= 0) { // they get in, wreck a few things and leave
+      const L = []; this.seats.forEach(s => { if (!s.beast) s.jobs.forEach(j => j.done && L.push(j)); }); const lost = this.shuffle(L).slice(0, 3); lost.forEach(j => { j.done = false; this.done--; }); this.endRaid(); this.emit({ e:'raidend', win:0, n:lost.length }); return; }
+    if (R.n >= R.total && !R.f.length) { this.done = Math.min(this.need, this.done + 2); this.endRaid(); this.emit({ e:'raidend', win:1 }); }
+  }
+  endRaid() { this.raid = null; this.raidT = RULES.raidGap + this.rnd() * 20; }
+  atGate(s, r = 120) { return this.raid && Math.hypot(s.x - Town.GATES[this.raid.g][1], s.y - Town.GATES[this.raid.g][2]) < r; }
+  shoot(s, n) { if (!this.atGate(s, 170) || this.clock - (s.shotAt || -9) < RULES.shot * .7) return; s.shotAt = this.clock; const R = this.raid, i = R.f.findIndex(f => f.n === n); this.emit({ e:'shot', x:s.x, y:s.y, i:this.seats.indexOf(s) }); if (i >= 0 && --R.f[i].hp <= 0) { R.f.splice(i, 1); s.shotN = (s.shotN || 0) + 1; } }
   // ---------- things people do ----------
   act(i, a) {
     const s = this.seats[i]; if (!s || !a) return; const near = (x, y, r = RULES.reach) => Math.hypot(s.x - x, s.y - y) <= r;
@@ -57,6 +72,7 @@ class Game {
     if (a.k === 'job') { const j = s.jobs.find(j => j.id === a.id && !j.done), J = Town.JOBS[a.id]; if (j && near(J[2], J[3], 110) && !s.beast) { j.done = true; this.done++; this.emit({ e:'job', i }); } return; }
     if (a.k === 'fix') return this.fix(s, a.v | 0);
     if (!s.alive) return;
+    if (a.k === 'shoot') return this.shoot(s, a.n | 0);
     if (a.k === 'report') { const b = this.bodies.find(b => near(b.x, b.y, 110)); if (b) this.call(s, b); }
     if (a.k === 'bell' && s.bells && !this.bellT && !(this.sabo && this.sabo.k === 'boiler') && near(...Town.BELL, 130)) { s.bells--; this.call(s, null); }
     if (!s.beast) return;
@@ -71,11 +87,12 @@ class Game {
     v.alive = false; v.killer = this.seats.indexOf(s); v.m = 0; this.bodies.push({ i:this.seats.indexOf(v), x:v.x, y:v.y, f:v.f, t:this.clock }); s.x = v.x; s.y = v.y; s.tp++; s.cool = this.cool; s.form = 1.5; this.witness(s, 'change'); this.emit({ e:'kill', i:this.seats.indexOf(v), by:this.seats.indexOf(s), x:v.x, y:v.y }); if (v.ai) v.ai.goal = null; return true;
   }
   witness(s, what) { const n = this.seats.indexOf(s); for (const q of this.seats) if (q !== s && q.alive && q.ai && !q.beast && this.canSee(q, s)) q.ai.saw[n] = { what, room:Town.roomAt(s.x, s.y) }; }
-  sabotage(k) { if (this.sabo || this.sabWait > 0 || !Town.FIX[k]) return; this.sabo = { k, t:k === 'boiler' ? RULES.boiler : 0 }; this.valves = [0, 0]; this.emit({ e:'sab', k }); this.seats.forEach(s => { if (s.ai && s.ai.goal && s.ai.goal.k !== 'tell') s.ai.goal = null; }); }
+  sabotage(k) { if (this.sabo || this.sabWait > 0 || !Town.FIX[k] || (k === 'boiler' && this.raid)) return; this.sabo = { k, t:k === 'boiler' ? RULES.boiler : 0 }; this.valves = [0, 0]; this.emit({ e:'sab', k }); this.seats.forEach(s => { if (s.ai && s.ai.goal && s.ai.goal.k !== 'tell') s.ai.goal = null; }); }
   fix(s, v) { const S = this.sabo; if (!S) return; const F = Town.FIX[S.k], q = F[v]; if (!q || Math.hypot(s.x - q[1], s.y - q[2]) > 110) return; if (S.k === 'boiler') { this.valves[v] = 14; this.emit({ e:'valve' }); if (!(this.valves[0] && this.valves[1])) return; } this.sabo = null; this.sabWait = RULES.sab; this.emit({ e:'fixed' }); }
   // ---------- meetings ----------
   call(s, body) {
     if (this.phase !== 'play') return; this.phase = 'meet'; this.t = RULES.meet; this.log = []; this.meet = { by:this.seats.indexOf(s), body:body ? body.i : -1, room:body ? Town.roomAt(body.x, body.y) : '', votes:{}, accused:{}, claims:[], age:body ? this.clock - body.t : 0 };
+    if (this.raid) { this.endRaid(); this.raidT = 14; } else this.raidT = Math.max(this.raidT, 14);
     this.emit({ e:'meet', body:!!body }); if (this.sabo && this.sabo.k !== 'boiler') { } if (this.sabo) { this.sabo = null; this.sabWait = 12; }
     this.seats.forEach(q => { q.last = Town.roomAt(q.x, q.y); }); const fresh = this.seats.filter(q => !q.alive && q.known); fresh.forEach(q => q.known = false); this.meet.dead = fresh.map(q => this.seats.indexOf(q)); this.bodies = []; this.gather(); this.prepare(s, body);
   }
@@ -103,6 +120,7 @@ class Game {
   view(i) {
     const s = this.seats[i], P = this.phase, dead = s && !s.alive, all = P === 'over', v = { p:P, t:Math.max(0, Math.round(this.t * 10) / 10), i, n:this.round, d:Math.round(this.done / this.need * 1000) / 1000, size:this.size, beasts:this.beasts }; if (!s) return v;
     if (P !== 'lobby') { v.role = s.beast ? 1 : 0; v.al = s.alive ? 1 : 0; v.jobs = s.jobs.map(j => [j.id, j.done ? 1 : 0]); v.tp = s.tp; v.at = [Math.round(s.x), Math.round(s.y)]; v.bells = s.bells; v.bellT = Math.ceil(this.bellT); v.sab = this.sabo ? [this.sabo.k, Math.ceil(this.sabo.t), this.valves.map(x => x > 0 ? 1 : 0)] : null;
+      v.r = this.raid ? { g:this.raid.g, hp:Math.max(0, Math.round(this.raid.hp / RULES.gate * 100)), left:this.raid.total - this.raid.n + this.raid.f.length, f:this.raid.f.map(f => [f.n, f.k, Math.round(f.x * 100) / 100, Math.round(f.d * 1000) / 1000, f.hp]) } : null;
       v.q = this.seats.map((q, j) => (q.alive ? q.hole < 0 || j === i : dead) ? [j, Math.round(q.x), Math.round(q.y), q.f, q.m, q.form > 0 ? 1 : 0, q.alive ? 1 : 0] : null).filter(Boolean); v.b = this.bodies.map(b => [b.i, Math.round(b.x), Math.round(b.y), b.f]);
       v.kn = this.seats.map((q, j) => q.known ? 1 : 0); if (s.beast || dead || all) v.bs = this.seats.map((q, j) => j).filter(j => this.seats[j].beast && (s.beast || dead || all)); if (s.beast) { v.cool = Math.ceil(s.cool); v.hole = s.hole; v.sw = Math.ceil(this.sabWait); } }
     if (P === 'meet') { const M = this.meet; v.m = { by:M.by, body:M.body, room:M.room, dead:M.dead, v:Object.keys(M.votes).map(Number), mine:M.votes[i] ?? null, open:RULES.meet - this.t >= RULES.voteAfter ? 1 : 0 }; }

@@ -17,6 +17,7 @@ const Town = (() => {
     nuts:['Tighten the wheel nuts','workshop',...at(22,37)], boots:['Count the left boots','stores',...at(40.6,30.4)], tea:['Pour the tea','canteen',...at(52.6,30)], carrots:['Dig up the carrots','allot',...at(60.4,34)], water:['Fill the bucket','street',...at(28,23.7)], nails:['Mend the palisade','street',...at(3,22.4)] };
   const FIX = { lights:[['generator',...at(10.8,32.2)]], radio:[['radio',...at(11.6,10.4)]], boiler:[['canteen',...at(46.2,36.6)],['workshop',...at(26.6,31.4)]] };
   const HOLES = [[...at(11.7,5.5),1],[...at(10.7,38.7),0],[...at(18.4,10.6),3],[...at(17.4,31.4),4],[...at(32.4,37.6),2],[...at(48.4,12.6),6],[...at(53,36.8),5],[...at(59.4,11.8),8],[...at(57.3,39.6),7]].map(([x, y, to]) => ({ x, y, to }));
+  const GATES = [['West Gate', ...at(3.2, 22.5)],['East Gate', ...at(63.7, 22.5)]];
   const BELL = at(36.5, 10.8);
   const cell = (x, y) => Math.floor(y / C) * W + Math.floor(x / C), solid = (x, y) => x < 0 || y < 0 || x >= W * C || y >= H * C || wall[cell(x, y)], blocked = (x, y) => solid(x, y) || low[cell(x, y)];
   const free = (x, y) => !blocked(x - R, y - R * .6) && !blocked(x + R, y - R * .6) && !blocked(x - R, y + R * .6) && !blocked(x + R, y + R * .6);
@@ -39,6 +40,6 @@ const Town = (() => {
   }
   // wall edges, for working out what you can see
   const SEGS = []; { const w = (x, y) => x < 0 || y < 0 || x >= W || y >= H || wall[y * W + x]; for (let y = 1; y < H; y++) for (let s = -1, x = 0; x <= W; x++) { const e = x < W && !!w(x, y) !== !!w(x, y - 1); if (e && s < 0) s = x; if (!e && s >= 0) { SEGS.push([s * C, y * C, x * C, y * C]); s = -1; } } for (let x = 1; x < W; x++) for (let s = -1, y = 0; y <= H; y++) { const e = y < H && !!w(x, y) !== !!w(x - 1, y); if (e && s < 0) s = y; if (!e && s >= 0) { SEGS.push([x * C, s * C, x * C, y * C]); s = -1; } } }
-  return { C, W, H, R, ROOMS, LINKS, LOW, JOBS, FIX, HOLES, BELL, wall, low, free, move, sees, roomAt, roomName, dist, step, field, SEGS, solid };
+  return { C, W, H, R, ROOMS, LINKS, LOW, JOBS, FIX, HOLES, BELL, GATES, wall, low, free, move, sees, roomAt, roomName, dist, step, field, SEGS, solid };
 })();
 if (typeof module !== 'undefined') { module.exports = Town; global.Town = Town; }

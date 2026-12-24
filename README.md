@@ -69,7 +69,7 @@ There is no build step. Run `python3 -m http.server` in this folder and open the
 
 ## Not Themselves
 
-A second game, in `village/`: https://thiazzi1.github.io/make-no-treaty/village/. Chesterton after dark, for 1 to 10 people. One or two of the villagers are Fleshwalkers, and computer villagers fill the empty places. Open games are listed on the title screen, so there is no code or link to share.
+A second game, in `village/`: https://thiazzi1.github.io/make-no-treaty/village/. Chesterton after dark, for 1 to 10 people. One or two of the villagers are Fleshwalkers, and computer villagers fill the empty places. Everyone looks like a figure from the main game, and every so often a raid hits one of the gates and has to be shot off the wall. Open games are listed on the title screen, so there is no code or link to share.
 
 - `village/town.js`: the map. `village/game.js`: the rules. `village/bots.js`: what the computer villagers do, notice and say
 - `village/net.js`: finding and joining games. `village/draw.js`, `village/jobs.js`, `village/ui.js`: everything on screen
