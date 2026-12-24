@@ -1,0 +1,14 @@
+// The noise a ship makes when nothing's happening: engines, sea, rain and wind. Made on the spot, so there's nothing to download.
+const Hum = (() => {
+  let N = null; const build = (ac, out) => {
+    const g = v => { const n = ac.createGain(); n.gain.value = v; return n; }, f = (type, hz, q = .7) => { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = hz; n.Q.value = q; return n; }, main = g(0); main.connect(out);
+    const eng = g(0), low = f('lowpass', 150); eng.connect(low); low.connect(main); const osc = [[1, 'sawtooth', .5], [1.503, 'triangle', .5], [.5, 'sine', .8]].map(([m, type, v]) => { const o = ac.createOscillator(), k = g(v); o.type = type; o.frequency.value = 44 * m; o.connect(k); k.connect(eng); o.start(); return [o, m]; }), thr = ac.createOscillator(), tg = g(.35), beat = g(.7); thr.frequency.value = 5; thr.connect(tg); tg.connect(eng.gain); thr.start();
+    const b = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = b.getChannelData(0); let z = 0; for (let i = 0; i < d.length; i++) { z = z * .96 + (Math.random() * 2 - 1) * .04; d[i] = z * 5; } const n = ac.createBufferSource(); n.buffer = b; n.loop = true; n.start(); const w = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), e = w.getChannelData(0); for (let i = 0; i < e.length; i++) e[i] = Math.random() * 2 - 1; const m = ac.createBufferSource(); m.buffer = w; m.loop = true; m.start();
+    const sea = g(0), sf = f('lowpass', 420), sw = ac.createOscillator(), sg = g(.012); n.connect(sf); sf.connect(sea); sea.connect(main); sw.frequency.value = .13; sw.connect(sg); sg.connect(sea.gain); sw.start(); const rain = g(0), rf = f('highpass', 1900); m.connect(rf); rf.connect(rain); rain.connect(main); const wind = g(0), wf = f('bandpass', 380, 3), ww = ac.createOscillator(), wg = g(150); m.connect(wf); wf.connect(wind); wind.connect(main); ww.frequency.value = .21; ww.connect(wg); wg.connect(wf.frequency); ww.start();
+    return { ac, main, eng, osc, thr, sea, rain, wind, tg };
+  };
+  // o: sp (speed), wx (weather), st (station), trip (generator out)
+  const mood = (n, on, o = {}) => { const t = n.ac.currentTime, S = (p, v, k = .5) => p.setTargetAtTime(v, t, k); S(n.main.gain, on ? 1 : 0); if (!on) return; const sp = Math.min(1.4, (o.sp || 0) / 18), room = o.st === 'engine' ? 1.6 : 1; for (const [q, m] of n.osc) S(q.frequency, (o.trip ? 26 : 34 + sp * 30) * m, .8); S(n.thr.frequency, 3 + sp * 7); S(n.eng.gain, (.028 + sp * .028) * room * (o.port ? .3 : 1)); S(n.tg.gain, (.007 + sp * .007) * room); S(n.sea.gain, .05 + sp * .04 + (o.wx || 0) * .1); S(n.rain.gain, Math.max(0, (o.wx || 0) - .25) * .05); S(n.wind.gain, Math.max(0, (o.wx || 0) - .2) * .16); };
+  const set = (on, o) => { const b = Sound.bus; if (!b || b[0].state !== 'running') return; if (!N) { if (!on) return; N = build(...b); } mood(N, on, o); };
+  return { set, build, mood };
+})();

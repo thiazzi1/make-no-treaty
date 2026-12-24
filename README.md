@@ -109,7 +109,7 @@ Neutral and hospital ships are protected, and firing on them or on anybody who h
 
 - `marque/data.js`: ships, cargo, ports, upgrades and words. `marque/sea.js`: the chart. `marque/game.js`: the rules
 - `marque/officers.js`: the automatic officers. `marque/games.js`: the small puzzles
-- `marque/net.js`, `marque/art.js`, `marque/stations.js`, `marque/ui.js`: finding games, drawing, the six stations, and everything else on screen
+- `marque/net.js`, `marque/art.js`, `marque/hum.js`, `marque/stations.js`, `marque/ui.js`: finding games, drawing, engine and weather noise, the six stations, and everything else on screen
 - When a change means old and new pages can't play together, raise `VER` in `marque/net.js` and the number in `marque/version.json`
 - `node tools/marque.js`: sends ships to sea with nobody aboard but automatic officers, and reports how the business did
 

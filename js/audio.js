@@ -27,5 +27,5 @@ const Sound = (() => {
   const set = (k, v) => { on[k] = v; if (ac) (k === 'music' ? mg : sg).gain.setTargetAtTime(v ? (k === 'music' ? .55 : .8) : 0, ac.currentTime, .1); };
   const warm = list => ac && list.forEach(n => load('audio/sfx/' + n + '.mp3'));
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-  return { start, music, stop, intensity, sfx, set, on, warm };
+  return { start, music, stop, intensity, sfx, set, on, warm, get bus() { return ac && [ac, sg]; } };
 })();
