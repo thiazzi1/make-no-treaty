@@ -3,7 +3,8 @@
 const Net = (() => {
   const VER = 4, SLOTS = 6, ID = i => `no-treaty-village-v${VER}-${i}`, opt = () => window.NETOPT || {};
   let peer = null, mode = '', conns = new Map(), slot = -1, link = null, heard = 0, hooks = {}, timers = [], retry = 0, me = null, epoch = 0;
-  const token = (() => { let t; try { t = sessionStorage.getItem('nt-token') || localStorage.getItem('nt-token'); } catch {} t = t || Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('nt-token', t); } catch {} return t; })();
+  const token = (() => { let t; try { t = sessionStorage.getItem('nt-token'); if (!t) { const [last, at] = (localStorage.getItem('nt-last') || '').split('|'), ago = Date.now() - at; if (last && ago > 4500 && ago < 1e7) t = last; } } catch {} /* closed the page and opened it again: still the same person, unless that page is still open */ t = t || Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('nt-token', t); } catch {} return t; })();
+  setInterval(() => { if (mode === 'host' || mode === 'guest') try { localStorage.setItem('nt-last', token + '|' + Date.now()); } catch {} }, 2000);
   const lib = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
   const send = (c, m) => { try { if (c && c.open) c.send(m); } catch {} };
   function close() { epoch++; timers.forEach(clearInterval); timers = []; const p = peer; if (link) send(link, { t:'bye' }); for (const x of conns.values()) send(x.c, { t:'bye' }); peer = null; link = null; mode = ''; slot = -1; conns = new Map(); if (p) setTimeout(() => { try { p.destroy(); } catch {} }, 250); }
