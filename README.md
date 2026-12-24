@@ -4,7 +4,7 @@ A lane-battle strategy game for the browser, on phone or computer, set in the wo
 
 **Play: https://thiazzi1.github.io/make-no-treaty/**
 
-**Status, 23 December 2026: third playable version.** Two full campaigns, both open from the start, and skirmishes with any of nine factions.
+**Status, 24 December 2026.** Two full campaigns, both open from the start, and skirmishes with any of eleven factions. The European Federation and USPS-Amazon are the newest. They turn up in skirmishes, duels, Last Stand and the daily battle, but not in the campaigns yet.
 
 - **The Shoal:** 11 battles as Chesterton on Ngaruqal.
 - **The Brotherhood:** 12 battles as the Cascadian Odinists, taking towns from the United States, Canada and armed locals. The West Coast Kinfolk and Blackroot fight beside you in a few of them.
@@ -40,18 +40,24 @@ The person you are helping may be the book's author. Help them check the game ag
 - The armed locals as a faction, and Dale's notice in the almanac.
 - The Last Leopard, the tank that holds Banff.
 
+**The European Federation and USPS-Amazon**
+- Their rules follow the family's own notes: privateers have a separate clock, there are eight railgunners per battle, couriers have a one in ten chance of bringing a plane, vans shove people, and nothing can hurt the plane.
+- What they say, the Federation handbook, the depot induction and the slogan on the van.
+- The arrow-and-eagle mark is our own drawing. It isn't based on any real company's logo.
+
 ## Questions for the author
 
 1. Does anything above contradict the books?
 2. When would the Odinists have taken these towns, and were the US and Canadian governments still there?
 3. The player leads the villains in the second campaign. Is the satire pointed at the right people, and does the ending land?
 4. Should anything here be hidden for spoilers?
+5. USPS-A wear teal here. Is that right, or should they be grey?
 
 ## How to change things
 
 - `js/data.js`: units, prices, upgrades, both campaigns and all the text
 - `js/sim.js`: battle rules
-- `js/art.js`, `js/art2.js`: figures, vehicles and scenery, all drawn in code
+- `js/art.js`, `js/art2.js`, `js/art3.js`: figures, vehicles and scenery, all drawn in code
 - `js/screens.js`: title, maps, shop, almanac, saves and victory
 - `js/battle.js`: controls and the battle view
 - `js/modes.js`: today's battle and Last Stand
@@ -64,6 +70,7 @@ The person you are helping may be the book's author. Help them check the game ag
 - `node tools/check.js`: quick check that both campaigns can be finished and nothing is missing
 - `node tools/raids.js`: works out fair raids
 - `node tools/even.js`: checks that skirmish sides are fair
+- `node tools/days.js`: works out how strong the enemy is in each daily battle. Run it after changing a faction
 
 There is no build step. Run `python3 -m http.server` in this folder and open the address it gives.
 

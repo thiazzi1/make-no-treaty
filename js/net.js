@@ -1,7 +1,7 @@
 // Duels between two devices. One player's device runs the battle and tells the other what happened, fifteen times a second.
 // The two are introduced by the free PeerJS service (peerjs.com), then talk directly. Nothing is sent anywhere until somebody chooses to play online.
 const net = (() => {
-  const V_ = 2, F = ['n','id','side','lane','x','y','hp','max','atk','hitT','move','walk','stag','jump','hop','from','glad','dread','weakT','cov','age'], S = ['bar','time','t','wall'];
+  const V_ = 3, F = ['n','id','side','lane','x','y','hp','max','atk','hitT','move','walk','stag','jump','hop','from','glad','dread','weakT','cov','age'], S = ['bar','time','t','wall'];
   let peer = null, conn = null, setup = null, known = new Map(), last = null, heard = 0, beat = null, evs = [], shots = [], since = 0, want = [0, 0], score = [0, 0], quiet = false;
   const me = { live:false, host:false, side:0, after, cmd, bye, leave, host_, lobby, wake };
   const num = v => Math.round(v * 100) / 100, say = m => { if (conn && conn.open) conn.send(m); };
@@ -26,7 +26,10 @@ const net = (() => {
     $('netName').oninput = e => setName(e.target.value.trim()); const named = f => { if (!whoami().name) { $('netName').focus(); $('netName').classList.add('ask'); return; } Sound.start(); f(); };
     $('netNew').onclick = () => named(() => { leave(); SK.players = 'net'; skirmish(); }); browse(named);
   }
+  // an old page can't see new duels, so say so rather than show an empty list
+  const stale = () => fetch('js/net.js', { cache:'no-store' }).then(r => r.text()).then(t => { const m = /V_ = (\d+)/.exec(t); if (m && +m[1] > V_ && $('netList')) { $('netList').innerHTML = '<p>There\'s a new version of the game. You need it to see everybody\'s duels.</p><button id="netFresh">Get the new version</button>'; $('netFresh').onclick = () => location.reload(); return true; } }).catch(() => {});
   async function browse(named) {
+    if (await stale()) return; if (!$('netList')) return;
     const found = new Map(), wait = {}, state = Array(SLOTS).fill(''); let off = false, p = null; const here = () => p === peer && !conn && $('netList');
     const draw = () => { const el = $('netList'); if (!el || conn) return; el.innerHTML = [...found].map(([i, x]) => `<button class="open" data-s="${i}" ${x.busy ? 'disabled' : ''}><img src="${icon(FACTIONS[x.me].roster[0])}" alt=""><span><b>${esc(x.name)}'s duel</b>${FACTIONS[x.me].name}. ${SKNAME[x.scene]}, ${KINDS[x.kind].toLowerCase()}.</span><i>${x.busy ? 'Fighting' : 'Join'}</i></button>`).join('') || `<p class="tip">${off ? 'The introduction service could not be reached. Check your connection.' : state.every(Boolean) ? state.includes('b') ? 'There may be a duel that this network can\'t reach. If somebody is waiting for you, try wifi, or give it a minute.' : 'Nobody is waiting right now. Start one and it will appear here for everyone else.' : 'Looking for duels…'}</p>`;
       el.onclick = e => { const b = e.target.closest('[data-s]'), x = b && found.get(+b.dataset.s); if (x) named(() => { if (!x.c.open) return lobby('That duel has just closed.'); stop(); me.host = false; me.side = 1; score = [0, 0]; wire(x.c); say({ t:'join', name:myName() }); page('<h2>Online duel</h2><p class="from">Joining…</p>'); }); }; };
@@ -77,7 +80,7 @@ const net = (() => {
     if (!me.host) return; for (const q of B.shots) if (!q.sent_) { q.sent_ = 1; shots.push([q.k, num(q.x), num(q.x0), q.lane, num(q.y), num(q.tx), q.dir, Math.round(q.v), q.look || 0, q.r ? num(q.r) : 0]); }
     for (const e of B.ev) { const o = {}; for (const k in e) { const v = e[k]; if (v && typeof v === 'object' && v.d) o[k] = e.e === 'spawn' || e.e === 'burrow' ? { a:pack(v) } : { n:v.n }; else if (typeof v !== 'object') o[k] = typeof v === 'number' ? num(v) : v; } evs.push(o); }
     since++; if (since < 4 && !B.over) return; since = 0;
-    say({ t:'s', b:S.map(k => num(B[k])), f:B.flags, o:B.over ? { win:!!B.over.win, why:String(B.over.why || '') } : null, u:B.units.map(pack), h:shots, e:evs, s:B.side.map(x => ({ m:num(x.muster), k:x.kills, l:x.left, lost:x.lost, sent:x.sent })) }); evs = []; shots = [];
+    say({ t:'s', b:S.map(k => num(B[k])), f:B.flags, o:B.over ? { win:!!B.over.win, why:String(B.over.why || '') } : null, u:B.units.map(pack), p:B.planes.map(pack), h:shots, e:evs, s:B.side.map(x => ({ m:num(x.muster), k:x.kills, l:x.left, a:x.apart, lost:x.lost, sent:x.sent })) }); evs = []; shots = [];
   }
   // ---------- the device watching it ----------
   function unit(a) {
@@ -87,12 +90,13 @@ const net = (() => {
   }
   function follow(dt) {
     this.t += dt; const L = inbox.splice(0);
-    for (const m of L) { if (!Array.isArray(m.b)) continue; S.forEach((k, i) => this[k] = +m.b[i] || 0); if (this.flags && Array.isArray(m.f)) this.flags = m.f.slice(0, LANES).map(Number); this.units = (m.u || []).map(unit).filter(Boolean);
-      (m.s || []).slice(0, 2).forEach((q, i) => { const Z = this.side[i]; Z.muster = +q.m || 0; Z.kills = +q.k || 0; for (const k in Z.left) if (q.l && k in q.l) Z.left[k] = +q.l[k]; Z.lost = +q.lost || 0; if (i === 1 && q.sent > Z.sent && V.P) V.P[1].queue = null; Z.sent = +q.sent || 0; });
+    for (const m of L) { if (!Array.isArray(m.b)) continue; S.forEach((k, i) => this[k] = +m.b[i] || 0); if (this.flags && Array.isArray(m.f)) this.flags = m.f.slice(0, LANES).map(Number); this.units = (m.u || []).map(unit).filter(Boolean); for (const a of m.p || []) { const old = Array.isArray(a) && this.planes.find(p => p.n === a[0]); if (old) old.x += (+a[4] - old.x) * .35; else { const p = unit(a); if (p && p.d.flyby) this.planes.push(p); } }
+      (m.s || []).slice(0, 2).forEach((q, i) => { const Z = this.side[i]; Z.muster = +q.m || 0; Z.kills = +q.k || 0; for (const k in Z.left) if (q.l && k in q.l) Z.left[k] = +q.l[k]; for (const k in Z.apart) if (q.a && k in q.a) Z.apart[k] = +q.a[k] || 0; Z.lost = +q.lost || 0; if (i === 1 && q.sent > Z.sent && V.P) V.P[1].queue = null; Z.sent = +q.sent || 0; });
       for (const h of m.h || []) if (typeof h[0] === 'string') this.shots.push({ k:h[0], x:+h[1], x0:+h[2], lane:h[3] | 0, y:+h[4], tx:+h[5], dir:h[6] < 0 ? -1 : 1, v:+h[7] || 600, look:h[8] || '', r:+h[9] || 0 });
       for (const e of m.e || []) { if (!e || typeof e.e !== 'string') continue; const o = {}; let ok = true; for (const k in e) { const v = e[k]; if (v && typeof v === 'object') { o[k] = v.a ? unit(v.a) : known.get(v.n); if (!o[k] && k === 'u') ok = false; } else o[k] = v; } if (o.lane !== undefined) o.lane = Math.max(0, Math.min(LANES - 1, o.lane | 0)); if (o.e === 'charge' && !UNITS[o.id]) ok = false; if (o.e === 'melee' && !o.t) ok = false; if (ok && !(/^(hit|die|spawn|fire|melee|miss|wall|cross|throw|leap|rebuke|burrow|sling)$/.test(o.e) && !o.u)) { if (o.e === 'die') o.u.hp = 0; this.ev.push(o); } }
       if (m.o) this.over = { win:!!m.o.win, why:'' }; }
     for (const u of this.units) { u.tx += u.v * dt; const go = (u.tx - u.x) * Math.min(1, dt * 11); u.x += go; if (u.move > .01) u.walk += Math.abs(go) * .115; u.atk += dt; u.hitT = Math.max(0, u.hitT - dt); u.jump = Math.max(0, u.jump - dt); u.stag = Math.max(0, u.stag - dt); u.age += dt; }
+    for (const p of this.planes) { p.x += p.dir * p.d.speed * dt; p.walk += dt * 60; } this.planes = this.planes.filter(p => (p.x - W / 2) * p.dir < W / 2 + 280);
     for (const q of this.shots) q.x += q.dir * q.v * dt; this.shots = this.shots.filter(q => q.x > -40 && q.x < 1040 && (q.k === 'bolt' || (q.tx - q.x) * q.dir > -8));
   }
   return me;

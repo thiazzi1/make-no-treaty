@@ -75,4 +75,4 @@ This describes the second playable version. Numbers live in `js/data.js`.
 ## Next
 
 - Campaigns for Canada, the Tluwa or Carnazial
-- The European Federation, USPS-A, Deseret and the IMC
+- Deseret and the IMC, and a place for the European Federation and USPS-A in a campaign

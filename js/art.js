@@ -28,6 +28,10 @@ function weapon(c, k, p) { // drawn from the grip, pointing right
   if (k === 'carbine') { c.fillStyle = steel; c.fillRect(-9, -3, 22, 5.5); c.fillRect(12, -2, 12, 2.2); c.fillRect(-2, 2, 4, 7); c.fillRect(1, -7, 9, 3); }
   if (k === 'mg') { c.fillStyle = steel; c.fillRect(-12, -3, 26, 6.5); c.fillRect(13, -2, 22, 2.8); c.fillRect(-1, -6, 12, 2.4); line(c, [[24,1],[20,13]], 1.6, steel); line(c, [[24,1],[29,13]], 1.6, steel); line(c, [[2,3],[1,8],[5,13],[3,18]], 3, '#c79a45'); }
   if (k === 'rail') { c.fillStyle = '#d5dde0'; c.fillRect(-15, -5, 26, 9); c.fillStyle = '#39464d'; c.fillRect(10, -5, 40, 2.6); c.fillRect(10, 0, 40, 2.6); c.fillStyle = '#7fe0ff'; for (let i = 0; i < 6; i++) c.fillRect(13 + i * 6, -2.4, 3, 2.2); line(c, [[24,3],[20,15]], 1.8, '#39464d'); line(c, [[24,3],[30,15]], 1.8, '#39464d'); }
+  if (k === 'efrifle') { c.fillStyle = '#171d23'; c.fillRect(-13, -3.4, 27, 6); c.fillRect(13, -2.2, 17, 2.4); c.fillRect(-4, 2, 4.5, 8); c.fillStyle = '#d5dce2'; c.fillRect(-12, -3.8, 15, 2.8); c.fillStyle = '#171d23'; c.fillRect(-3, -8.4, 13, 3.4); c.fillStyle = '#6fc3ff'; c.fillRect(8, -7.8, 2.4, 2.2); c.fillStyle = '#ffd34d'; c.fillRect(5, -1, 6, 1.4); }
+  if (k === 'efrail') { c.fillStyle = '#1b2127'; c.beginPath(); c.roundRect(-17, -6, 29, 11, 3); c.fill(); c.fillStyle = '#0f1417'; c.fillRect(10, -6, 43, 3); c.fillRect(10, .6, 43, 3); c.fillStyle = '#6fc3ff'; for (let i = 0; i < 7; i++) c.fillRect(13 + i * 5.6, -2.7, 3.2, 2.8); c.fillStyle = '#ffd34d'; c.fillRect(-13, -4, 8, 1.8); line(c, [[25,4],[21,16]], 1.8, '#39464d'); line(c, [[25,4],[31,16]], 1.8, '#39464d'); }
+  if (k === 'smg') { c.fillStyle = '#20282b'; c.fillRect(-9, -3.4, 21, 6); c.fillRect(11, -2, 10, 2.6); c.fillRect(3, 2, 4, 10); c.fillRect(-2, 2, 4, 5); c.fillRect(0, -6.6, 7, 3); }
+  if (k === 'pistols') { c.fillStyle = '#d9ae4e'; c.fillRect(-2, -3.6, 15, 4.2); c.fillStyle = '#f4dc94'; c.fillRect(-2, -3.6, 15, 1.4); poly(c, [[-2,-1],[3,-1],[1.6,7],[-3.4,7]], '#3a2320'); }
   if (k === 'cross') { c.fillStyle = '#d8b25c'; c.fillRect(-1.6, -27, 3.2, 31); c.fillRect(-7, -20, 14, 3.2); }
   if (k === 'bow' || k === 'bigbow') { const r = k === 'bow' ? 15 : 20, d = p.draw * 9; c.strokeStyle = '#5b3a20'; c.lineWidth = k === 'bow' ? 2.4 : 3; c.beginPath(); c.moveTo(-3, -r); c.quadraticCurveTo(9, -r * .45, 5, 0); c.quadraticCurveTo(9, r * .45, -3, r); c.stroke(); line(c, [[-3,-r],[-3 - d,0],[-3,r]], .9, '#eee3c8'); if (p.draw > .1) { line(c, [[-3 - d,0],[17 - d * .4,0]], 1.5, '#dbc79c'); poly(c, [[21 - d * .4,0],[15 - d * .4,-2.6],[15 - d * .4,2.6]], '#cfd6d3'); } }
   if (k === 'shotgun') { poly(c, [[-11,-1],[0,-2],[0,2],[-11,5]], wood); c.fillStyle = steel; c.fillRect(0, -3, 25, 2.4); c.fillRect(0, -.4, 24, 2.4); c.fillStyle = wood; c.fillRect(8, 1.4, 10, 3); }
@@ -58,10 +62,12 @@ function man(c, o, p) {
   if (g === 'bottle') { gx = sh[0] - 4 + p.stab * 16; gy = sh[1] - 8 + p.stab * 4; ang = p.stab * .8 - .2; }
   if (g === 'launcher') { gx = sh[0] + 3 - rec * 3; gy = sh[1] - 1; }
   if (g === 'cross') { gx = sh[0] + 12; gy = sh[1] - 2 - p.pray * 5; ang = .06; }
+  if (g === 'pistols') { gx = sh[0] + 13 - rec * 3; gy = sh[1] + 5 - rec * 1.5; }
   const G = (x, y) => [gx + Math.cos(ang) * x - Math.sin(ang) * y, gy + Math.sin(ang) * x + Math.cos(ang) * y], sleeve = o.bare ? o.skin : o.coat;
-  const far = g === 'cross' ? [sh[0] + 9, sh[1] + 10] : g.includes('bow') ? G(0, 0) : g === 'javelin' || g === 'bottle' ? [sh[0] + 11, sh[1] + 11] : G(g === 'mg' ? 6 : g.includes('spear') || g === 'tool' ? 14 : g === 'staff' ? 0 : 13, 1.5);
+  const far = g === 'cross' ? [sh[0] + 9, sh[1] + 10] : g.includes('bow') ? G(0, 0) : g === 'pistols' ? [sh[0] + 17 - rec * 2, sh[1] - 1 - p.mv * 2] : g === 'javelin' || g === 'bottle' ? [sh[0] + 11, sh[1] + 11] : G(g === 'mg' ? 6 : g.includes('spear') || g === 'tool' ? 14 : g === 'staff' ? 0 : 13, 1.5);
   leg(1, dk(o.trous, .28)); limb(c, [sh[0] + 3, sh[1] + 1], far, 5.4, dk(sleeve, .28), 3);
-  leg(0, o.trous);
+  if (g === 'pistols') { c.save(); c.translate(far[0], far[1] - 2); c.rotate(-.1); weapon(c, g, p); c.restore(); }
+  leg(0, o.trous); if (o.plates) { const f = foot(0), x = (hip[0] + 2 + f[0]) / 2 + 2, y = (hip[1] + f[1] - 3) / 2; line(c, [[(hip[0] + 2 + x) / 2 + 1, (hip[1] + y) / 2 + 1],[x, y - 1]], 5.6, o.plates); oval(c, x + 1, y + 1, 3.6, 3.8, o.plates); line(c, [[x, y + 5],[(x + f[0]) / 2 + 1, (y + f[1]) / 2 + 2]], 4.6, dk(o.plates, .14)); }
   // torso
   const T = [[neck[0] - 7 - w, neck[1] + 3],[neck[0] + 6 + w, neck[1] + 3],[hip[0] + 6.5 + w * .5, hip[1] + 2],[hip[0] - 6.5 - w * .5, hip[1] + 2]];
   poly(c, T, o.coat); line(c, [T[0], T[1]], 4, o.coat);
@@ -73,6 +79,8 @@ function man(c, o, p) {
   if (o.runes) for (let i = 0; i < 3; i++) line(c, [[neck[0] - 1 + i * 3, neck[1] + 7 + i],[neck[0] + 1 + i * 3, neck[1] + 11 + i],[neck[0] - 1 + i * 3, neck[1] + 14 + i]], 1.2, o.coat === o.skin || o.bare ? '#7a3a2e' : '#8d8492');
   if (o.belt2) line(c, [[neck[0] - 8, neck[1] + 4],[hip[0] + 8, hip[1] - 2]], 3, '#6b3f26');
   if (o.vest) { c.fillStyle = o.vest; c.beginPath(); c.roundRect(neck[0] - 5, neck[1] + 5, 12, 13, 2); c.fill(); c.fillStyle = lt(o.vest, .16); c.fillRect(neck[0] + 1, neck[1] + 11, 5, 5); c.fillRect(neck[0] - 4, neck[1] + 11, 4, 5); }
+  if (o.open) { poly(c, [[neck[0] - 1, neck[1] + 2],[neck[0] + 7 + w, neck[1] + 3],[hip[0] + 6.5, hip[1]],[hip[0] + 3, hip[1]]], o.open); poly(c, [[neck[0] + .4, neck[1] + 2],[neck[0] + 6, neck[1] + 2.4],[neck[0] + 4.6, neck[1] + 11]], o.skin); line(c, [[neck[0] + .6, neck[1] + 3],[neck[0] + 3.6, neck[1] + 9],[neck[0] + 6, neck[1] + 4]], 1.5, '#f0c84e'); oval(c, neck[0] + 3.8, neck[1] + 10, 1.7, 1.9, '#f0c84e'); poly(c, [[neck[0] - 6, neck[1] + 1],[neck[0] + 1, neck[1] + 1],[neck[0] + 1.6, neck[1] + 13],[neck[0] - 2, neck[1] + 9]], '#cda15a'); for (const [a, b] of [[-3, 4],[-1, 7],[.4, 10],[-4, 2.4]]) oval(c, neck[0] + a, neck[1] + b, .9, .8, '#4a2f1a'); }
+  if (o.plates) { c.fillStyle = o.plates; c.beginPath(); c.roundRect(neck[0] - 6.6, neck[1] + 4, 14.6, 11.6, 3); c.fill(); c.fillStyle = dk(o.plates, .2); c.fillRect(neck[0] - 6, neck[1] + 11.6, 13.4, 2.2); c.beginPath(); c.roundRect(neck[0] - 5, neck[1] + 16, 12, 4.6, 1.6); c.fill(); line(c, [[hip[0] - 6, hip[1] - .6],[hip[0] + 7, hip[1] - .6]], 2.2, '#ffd34d'); }
   if (o.stole) { line(c, [[neck[0] + 1, neck[1] + 3],[neck[0] + 3, hip[1] + 13]], 3.2, o.stole); oval(c, neck[0] + 3, hip[1] + 9, 1, 1.6, '#e8cf86'); }
   if (o.reeds) for (let i = 0; i < 4; i++) line(c, [[neck[0] - 5 + i * 1.5, neck[1] + 4],[neck[0] - 12 + i * 3, neck[1] - 6 + i * 2]], 1.3, '#a3a765');
   if (o.shield) { c.save(); c.translate(sh[0] + 11, sh[1] + 12); oval(c, 0, 0, 7, 14, dk(o.shield, .35)); oval(c, 1, 0, 5.8, 12.4, o.shield); line(c, [[1,-11],[1,11]], 1.4, o.trim); line(c, [[-3,-4],[1,-1],[5,-4]], 1.6, o.trim); line(c, [[-3,3],[1,6],[5,3]], 1.6, o.trim); c.restore(); }
@@ -83,6 +91,10 @@ function man(c, o, p) {
   if (o.scarf) line(c, [[neck[0] - 4, neck[1] + 1],[neck[0] + 4, neck[1] + 2]], 4, o.scarf);
   if (o.collar) { c.fillStyle = '#f4f1e8'; c.fillRect(neck[0] - 1, neck[1] - .6, 5, 2.6); }
   const H = o.hat, hc = o.hatc, x = h[0], y = h[1];
+  if (H === 'visor') { c.fillStyle = hc; c.beginPath(); c.arc(x - .4, y - 1, 8, Math.PI * .92, Math.PI * 2.02); c.lineTo(x + 7.4, y + 5.4); c.quadraticCurveTo(x + 2, y + 9, x - 5, y + 6.4); c.fill(); poly(c, [[x - .6, y - 3.4],[x + 8.2, y - 3],[x + 7.8, y + 2],[x + .4, y + 2]], '#16264e'); poly(c, [[x + .4, y - 2.6],[x + 7.6, y - 2.2],[x + 7.4, y - .8],[x + .8, y - 1]], '#7fd4ff'); line(c, [[x - 7, y + 1],[x - 3, y + 4.6]], 1.6, dk(hc, .3)); line(c, [[x - 5, y - 7],[x + 2, y - 8.6]], 1.8, '#2b4aa0'); }
+  if (H === 'lid') { c.fillStyle = hc; c.beginPath(); c.arc(x - .6, y - 1.4, 8.4, Math.PI * .9, Math.PI * 2.04); c.lineTo(x + 5.4, y + 6.4); c.lineTo(x - 5.4, y + 6); c.fill(); poly(c, [[x + 1, y - 3.4],[x + 8.2, y - 2.6],[x + 7.4, y + 2.6],[x + 1.6, y + 2.4]], '#22343a'); line(c, [[x - 8, y - 2],[x + .6, y - 3]], 2, '#12a3a6'); line(c, [[x + 2, y - 8],[x + 10.6, y - 5.4]], 2.2, hc); }
+  if (H === 'fedora') { c.fillStyle = '#1d1410'; c.beginPath(); c.arc(x - 1, y - .6, 6.7, Math.PI * .8, Math.PI * 1.7); c.lineTo(x - 3, y + 3.6); c.fill(); poly(c, [[x - 6.4, y - 4],[x - 5.6, y - 11],[x - 1, y - 12.4],[x + 1, y - 11.2],[x + 5, y - 11.4],[x + 6.4, y - 4]], hc); poly(c, [[x - 6.6, y - 3.6],[x - 6.2, y - 6.6],[x + 6, y - 6.6],[x + 6.6, y - 3.6]], '#7d1f42'); line(c, [[x - 10.6, y - 2.6],[x - 4, y - 3.6],[x + 5, y - 3.8],[x + 11.4, y - 2.2]], 2.2, dk(hc, .1)); line(c, [[x - 5, y - 7],[x - 8.4, y - 14.6]], 1.6, '#3f8f86'); }
+  if (o.shades) { poly(c, [[x + 1, y - 2],[x + 7, y - 1.8],[x + 6.4, y + 1.2],[x + 2, y + 1]], '#14100e'); line(c, [[x - 4.6, y - 1.6],[x + 2, y - 1.4]], 1.1, '#e0b84e'); } if (o.tache) line(c, [[x + 3.4, y + 3.4],[x + 7, y + 3.4]], 1.7, o.tache);
   if (H === 'cap') { poly(c, [[x - 7, y - 1.6],[x - 5, y - 7],[x + 3, y - 8],[x + 7, y - 3]], hc); line(c, [[x + 1, y - 2.6],[x + 10, y - 2]], 2, dk(hc)); }
   if (H === 'helmet') { c.fillStyle = hc; c.beginPath(); c.arc(x - .4, y - 1.6, 7.6, Math.PI, 0); c.lineTo(x + 7.6, y + .2); c.lineTo(x - 8, y + 2.6); c.fill(); line(c, [[x - 8, y + 1.8],[x + 8, y - .8]], 1.6, dk(hc)); line(c, [[x - 1, y + 1],[x + 1.6, y + 6]], 1, dk(hc)); if (o.goggles) { c.fillStyle = o.goggles; c.fillRect(x + 1, y - 2, 6, 2.8); } }
   if (H === 'beret') { poly(c, [[x + 6, y - 3],[x - 6, y - 1.6],[x - 11, y - 4],[x - 5, y - 9],[x + 4, y - 8]], hc); oval(c, x + 3.4, y - 5, 1.2, 1.2, '#d8b25c'); }
@@ -102,6 +114,7 @@ function man(c, o, p) {
   c.save(); c.translate(gx, gy); c.rotate(ang); weapon(c, g, p); c.restore();
   const near = g.includes('bow') ? (p.draw > .1 ? G(-4 - p.draw * 9, 0) : [sh[0] + 8, sh[1] + 9]) : g.includes('spear') || g === 'tool' ? G(-6, 0) : g === 'staff' ? [sh[0] + 4, sh[1] + 13] : G(0, 2);
   limb(c, [sh[0] - 3, sh[1] + 1], near, 5.8, sleeve, 4); oval(c, near[0], near[1], 2.6, 2.6, o.skin); oval(c, far[0], far[1], 2.4, 2.4, dk(o.skin, .15));
+  if (o.plates) { if (o.pack && o.flag) euflag(c, sh[0] - 10, sh[1] + 6, 8); const x = sh[0] - 3.6, y = sh[1] + 2.4; oval(c, x, y + 1, 6.8, 6.4, dk(o.plates, .25)); oval(c, x, y, 6.4, 5.8, o.plates); if (o.flag) euflag(c, x, y + .2, 8.6); }
 }
 // ---------- things that are not people any more ----------
 function demoniac(c, p) {
@@ -162,6 +175,7 @@ function bolter(c, p) {
   line(c, [[-22, -14],[6, -21],[26, -24]], 5, '#6b4527'); line(c, [[2, -12],[7, -23]], 4, '#54361f'); c.save(); c.translate(6 - r * 4, -26); c.rotate(-.08); c.fillStyle = '#7d532f'; c.fillRect(-24, -3, 50, 6); c.fillStyle = '#a4703c'; c.fillRect(-24, -3, 50, 2); c.strokeStyle = '#3a2516'; c.lineWidth = 4; c.beginPath(); c.moveTo(12, -17); c.quadraticCurveTo(27, -9, 24, 0); c.quadraticCurveTo(27, 8, 12, 14); c.stroke(); line(c, [[12, -17],[-14 + r * 26, -1],[12, 14]], 1.2, '#efe3c5'); if (r < .2) { line(c, [[-14, -3.6],[34, -3.6]], 2.6, '#d9c08b'); poly(c, [[43, -3.6],[33, -8],[33, .8]], '#cdd6d3'); } poly(c, [[-24, -3],[-33, -10],[-30, 0],[-33, 8],[-24, 3]], '#c79a55'); c.restore();
 }
 const BIG = { greater:[190, 170, 80], guliat:[250, 190, 90], lesser:[150, 110, 62], bolter:[130, 80, 64], demoniac:[120, 82, 44], railgun:[130, 84, 40], hunter:[140, 84, 46] };
+const FACE = { box:{}, cx:{}, up:{} }; // how closely each portrait is cropped, for figures that need it
 let LIGHT = { rim:'#ffe9bf', shade:'#122226', a:.28 };
 const frames = new Map();
 function setLight(l) { LIGHT = l; frames.clear(); }
@@ -170,8 +184,8 @@ function frame(id, kind, i, side, sc) {
   const key = id + kind + i + side + '|' + sc.toFixed(2); let f = frames.get(key); if (f) return f;
   const [w, h, ax] = BIG[id] || [104, 84, 38], W0 = w * sc, H0 = h * sc, a = mkc(W0, H0), c = a.getContext('2d');
   c.scale(sc, sc); c.translate(ax, h - 6);
-  const at = kind === 'a' ? [.15, .7, 1, .75, .4, .12][i] : 0, L = LOOK[id], ranged = L && /rifle|carbine|mg|rail|bow|shotgun|sniper|launcher/.test(L.gun), m = UNITS[id].kind === 'M';
-  const p = { walk: kind === 'w' ? i / 10 * TAU : .6, mv: kind === 'w' ? 1 : 0, kneel: kind !== 'w' && m && ranged && id !== 'gunner' ? (/bow/.test(L.gun) ? 0 : 1) : 0, lean: kind === 'w' ? .55 : .3 + at * .2, shoot: ranged || UNITS[id].shot && !L ? at : 0, stab: ranged ? 0 : at, draw: kind === 'a' ? [0, 0, .2, .5, .8, 1][i] : kind === 's' ? 1 : 0, aim: kind === 'w' && m ? .32 : 0, pray: kind === 's' ? 1 : 0 };
+  const at = kind === 'a' ? [.15, .7, 1, .75, .4, .12][i] : 0, L = LOOK[id], ranged = L && /rifle|carbine|mg|rail|bow|shotgun|sniper|launcher|pistols/.test(L.gun), m = UNITS[id].kind === 'M';
+  const p = { walk: kind === 'w' ? i / 10 * TAU : .6, mv: kind === 'w' ? 1 : 0, kneel: kind !== 'w' && m && ranged && id !== 'gunner' ? (/bow/.test(L.gun) ? 0 : 1) : 0, lean: kind === 'w' ? .55 : .3 + at * .2, shoot: ranged || UNITS[id].shot && !L ? at : 0, stab: ranged ? 0 : at, draw: kind === 'a' ? [0, 0, .2, .5, .8, 1][i] : kind === 's' ? 1 : 0, aim: kind === 'w' && m ? .32 : 0, pray: kind === 's' ? 1 : 0, n: i, side };
   if (DRAW[id]) DRAW[id](c, p, W0, H0); else if (id === 'demoniac') demoniac(c, p); else if (id === 'lesser') lesser(c, p); else if (id === 'greater') greater(c, p); else if (id === 'guliat') guliat(c, p); else if (id === 'bolter') bolter(c, p); else man(c, L, p);
   // light from the upper left of the scene, whichever way the figure faces
   const lit = mkc(W0, H0), g = lit.getContext('2d'); if (side) { g.translate(W0, 0); g.scale(-1, 1); } g.drawImage(a, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -182,7 +196,7 @@ function frame(id, kind, i, side, sc) {
   const out = mkc(W0, H0), q = out.getContext('2d'), e = Math.max(.8, 1.1 * sc); q.globalAlpha = .85; for (const [x, y] of [[e,0],[-e,0],[0,e],[0,-e]]) q.drawImage(sil, x, y); q.globalAlpha = 1; q.drawImage(lit, 0, 0);
   f = { c:out, ax:(side ? w - ax : ax) * sc, ay:(h - 6) * sc }; frames.set(key, f); return f;
 }
-function portrait(id, size) { const keep = LIGHT; LIGHT = { rim:'#fff1cf', shade:'#122226', a:.12 }; const [w, h, ax] = BIG[id] || [104, 84, 38], z = size * 2, box = { greater:150, guliat:150, lesser:98, bolter:84, brgreater:160, brlesser:98, tank:190, leopard:196, truck:190, lav:176, ifv:176, humvee:150, pickup:150, tractor:150, rider:118, mortar:78, berserker:82, shaman:86, priest:78, elite:74 }[id] || 66, sc = z / box, saved = frames.size, f = frame(id, 's', 0, 0, sc + .001); LIGHT = keep; const c = mkc(z, z), g = c.getContext('2d'), cx = { greater:12, guliat:14, lesser:8, bolter:-2, railgun:12, tank:10, leopard:10, truck:0, humvee:2, pickup:2, tractor:4, rider:6, lav:0, ifv:0, brgreater:4 }[id] ?? 5; g.drawImage(f.c, z / 2 - f.ax - cx * sc, z * .97 - f.ay); return c.toDataURL(); }
+function portrait(id, size) { const keep = LIGHT; LIGHT = { rim:'#fff1cf', shade:'#122226', a:.12 }; const [w, h, ax] = BIG[id] || [104, 84, 38], z = size * 2, box = { greater:150, guliat:150, lesser:98, bolter:84, brgreater:160, brlesser:98, tank:190, leopard:196, truck:190, lav:176, ifv:176, humvee:150, pickup:150, tractor:150, rider:118, mortar:78, berserker:82, shaman:86, priest:78, elite:74, ...FACE.box }[id] || 66, sc = z / box, saved = frames.size, f = frame(id, 's', 0, 0, sc + .001); LIGHT = keep; const c = mkc(z, z), g = c.getContext('2d'), cx = { greater:12, guliat:14, lesser:8, bolter:-2, railgun:12, tank:10, leopard:10, truck:0, humvee:2, pickup:2, tractor:4, rider:6, lav:0, ifv:0, brgreater:4, ...FACE.cx }[id] ?? 5; g.drawImage(f.c, z / 2 - f.ax - cx * sc, z * .97 - f.ay - (FACE.up[id] || 0) * sc); return c.toDataURL(); }
 
 // ---------- places ----------
 const SCENES = {

@@ -446,5 +446,19 @@
   "group": "Village",
   "use": "Gerald",
   "seconds": 0.7
+ },
+ {
+  "id": "plane",
+  "file": "plane.mp3",
+  "group": "Vehicles",
+  "use": "Strafing run",
+  "seconds": 2.7
+ },
+ {
+  "id": "zap",
+  "file": "zap.mp3",
+  "group": "Weapons",
+  "use": "EF Exosuit",
+  "seconds": 0.24
  }
 ]

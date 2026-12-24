@@ -3,7 +3,7 @@ const duel = (() => {
   const P = () => V.P, list = p => (p ? V.o.right : V.o.left).units;
   function cards() {
     const mine = net.live ? [net.side] : [0, 1]; V.sel = null; V.P = [0, 1].map(p => ({ sel:list(p)[0], lane:2, queue:null })); $('cards').classList.add('duel'); $('cards').classList.toggle('solo', net.live);
-    $('cards').innerHTML = mine.map(p => `<div class="half" data-p="${p}">${list(p).map(id => `<button class="card" data-u="${id}" title="${UNITS[id].name}"><div class="fill"></div><img ${p ? 'class="flip"' : ''} src="${icon(id)}" alt="">${B.side[p].left[id] !== undefined ? '<em></em>' : ''}<span>${UNITS[id].tag}</span></button>`).join('')}<button class="card act"><div class="fill"></div><span>Charge</span></button></div>`).join('');
+    $('cards').innerHTML = mine.map(p => `<div class="half" data-p="${p}">${list(p).map(id => `<button class="card${UNITS[id].apart ? ' apart' : ''}" data-u="${id}" title="${UNITS[id].name}"><div class="fill"></div><img ${p && !/^(van|strafe)$/.test(id) ? 'class="flip"' : ''} src="${icon(id)}" alt="">${B.side[p].left[id] !== undefined ? '<em></em>' : ''}<span>${UNITS[id].tag}</span></button>`).join('')}<button class="card act"><div class="fill"></div><span>Charge</span></button></div>`).join('');
     $('cards').querySelectorAll('.card').forEach(b => { b.oncontextmenu = e => e.preventDefault(); b.onpointerdown = e => { e.preventDefault(); const p = +b.parentNode.dataset.p; b.dataset.u ? pick(p, b.dataset.u) : charge(p); }; });
   }
   function pick(p, id) { P()[p].sel = id; P()[p].queue = null; Sound.sfx('select-unit', { v:.7, pan:p ? .6 : -.6 }); }
@@ -23,7 +23,7 @@ const duel = (() => {
       if (q.queue) { const f = frame(q.queue.id, 's', 0, p, s * V.d); c.globalAlpha = .42; c.drawImage(f.c, (p ? V.w - 34 * s : 34 * s) - f.ax / V.d, Y(q.queue.lane) - f.ay / V.d, f.c.width / V.d, f.c.height / V.d); c.globalAlpha = 1; } });
   }
   function hud() {
-    $('cards').querySelectorAll('.half').forEach(h => { const p = +h.dataset.p, S = B.side[p]; h.querySelectorAll('.card').forEach(b => { const id = b.dataset.u; if (!id) { b.firstChild.style.height = S.kills / B.chargeNeed(p) * 100 + '%'; b.classList.toggle('ready', S.kills >= B.chargeNeed(p)); return; } const n = S.left[id]; b.firstChild.style.height = Math.min(1, S.muster / UNITS[id].muster) * 100 + '%'; b.classList.toggle('ready', B.ready(p, id)); b.classList.toggle('sel', id === P()[p].sel); b.classList.toggle('out', n === 0); if (n !== undefined) b.querySelector('em').textContent = n; }); });
+    $('cards').querySelectorAll('.half').forEach(h => { const p = +h.dataset.p, S = B.side[p]; h.querySelectorAll('.card').forEach(b => { const id = b.dataset.u; if (!id) { b.firstChild.style.height = S.kills / B.chargeNeed(p) * 100 + '%'; b.classList.toggle('ready', S.kills >= B.chargeNeed(p)); return; } const n = S.left[id]; b.firstChild.style.height = Math.min(1, B.meter(p, id) / UNITS[id].muster) * 100 + '%'; b.classList.toggle('ready', B.ready(p, id)); b.classList.toggle('sel', id === P()[p].sel); b.classList.toggle('out', n === 0); if (n !== undefined) b.querySelector('em').textContent = n; }); });
   }
   const KEYS = 'Left player: W and S choose a lane, A and D a unit, Space sends, Q charges. Right player: arrow keys, Enter sends, right Shift charges. Or tap a card and then a lane on your own half.';
   let score = [0, 0];
