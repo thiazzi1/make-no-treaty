@@ -460,5 +460,131 @@
   "group": "Weapons",
   "use": "EF Exosuit",
   "seconds": 0.24
+ },
+ {
+  "id": "creak",
+  "file": "creak.mp3",
+  "group": "Letters of Marque",
+  "use": "A hull that has had enough",
+  "seconds": 1.93
+ },
+ {
+  "id": "splash",
+  "file": "splash.mp3",
+  "group": "Letters of Marque",
+  "use": "Torpedo away, near misses",
+  "seconds": 1.2
+ },
+ {
+  "id": "crash",
+  "file": "crash.mp3",
+  "group": "Letters of Marque",
+  "use": "Running aground",
+  "seconds": 2.35
+ },
+ {
+  "id": "bell",
+  "file": "bell.mp3",
+  "group": "Letters of Marque",
+  "use": "Something that will go on the record",
+  "seconds": 2.43
+ },
+ {
+  "id": "hit",
+  "file": "hit.mp3",
+  "group": "Letters of Marque",
+  "use": "A shell arriving",
+  "seconds": 0.55
+ },
+ {
+  "id": "power-down",
+  "file": "power-down.mp3",
+  "group": "Letters of Marque",
+  "use": "Generator tripping",
+  "seconds": 1.23
+ },
+ {
+  "id": "power-up",
+  "file": "power-up.mp3",
+  "group": "Letters of Marque",
+  "use": "Generator back",
+  "seconds": 1.04
+ },
+ {
+  "id": "drip",
+  "file": "drip.mp3",
+  "group": "Letters of Marque",
+  "use": "Flooding",
+  "seconds": 1.49
+ },
+ {
+  "id": "alarm",
+  "file": "alarm.mp3",
+  "group": "Letters of Marque",
+  "use": "Warships and incoming fire",
+  "seconds": 1.15
+ },
+ {
+  "id": "ship-horn",
+  "file": "ship-horn.mp3",
+  "group": "Letters of Marque",
+  "use": "Leaving port, everybody back aboard",
+  "seconds": 3.03
+ },
+ {
+  "id": "clunk",
+  "file": "clunk.mp3",
+  "group": "Letters of Marque",
+  "use": "Coming alongside",
+  "seconds": 0.63
+ },
+ {
+  "id": "crane",
+  "file": "crane.mp3",
+  "group": "Letters of Marque",
+  "use": "Cargo moving",
+  "seconds": 1.33
+ },
+ {
+  "id": "sos",
+  "file": "sos.mp3",
+  "group": "Letters of Marque",
+  "use": "Mayday",
+  "seconds": 1.59
+ },
+ {
+  "id": "tele",
+  "file": "tele.mp3",
+  "group": "Letters of Marque",
+  "use": "Messages",
+  "seconds": 0.73
+ },
+ {
+  "id": "thunder",
+  "file": "thunder.mp3",
+  "group": "Letters of Marque",
+  "use": "Weather",
+  "seconds": 3.24
+ },
+ {
+  "id": "radio-click",
+  "file": "radio-click.mp3",
+  "group": "Letters of Marque",
+  "use": "Shouting between stations",
+  "seconds": 0.26
+ },
+ {
+  "id": "ping",
+  "file": "ping.mp3",
+  "group": "Letters of Marque",
+  "use": "New contact",
+  "seconds": 2.04
+ },
+ {
+  "id": "jam",
+  "file": "jam.mp3",
+  "group": "Letters of Marque",
+  "use": "Jamming",
+  "seconds": 0.44
  }
 ]

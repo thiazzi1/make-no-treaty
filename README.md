@@ -90,6 +90,27 @@ A second game, in `village/`: https://thiazzi1.github.io/make-no-treaty/village/
 - When a change means old and new pages can't play together, raise `VER` in `village/net.js` and the number in `village/version.json`. Old pages waiting on the title screen then update themselves
 - `node tools/village.js`: plays hundreds of games with computer villagers and reports who wins
 
+## Letters of Marque
+
+A third game, in `marque/`: https://thiazzi1.github.io/make-no-treaty/marque/. One privately owned gunboat in the South China War, for 1 to 6 people working together. Find enemy shipping, make it stop, empty it, and sell what you get before the wages are due. Open games are listed on the title screen, as in the other two.
+
+Everybody runs one station and sees only their part of what's happening. Automatic officers cover empty stations, and anyone can move to one of those at any time.
+
+- **Captain**: the chart, the wheel, and keeping two ships together while people climb between them
+- **Communications**: tuning the radar, working out what each contact is, checking papers, hailing, jamming and intercepted messages
+- **Weapons**: the gun, torpedoes, and shooting down whatever's coming the other way
+- **Boarding**: sending named crew through a ship compartment by compartment, and getting them back before she sinks
+- **Engineer**: never enough power, plus fires, floods and repairs
+- **Quartermaster**: packing the hold, appraising cargo, and knowing which port pays best
+
+Neutral and hospital ships are protected, and firing on them or on anybody who has surrendered goes on the ship's record. The ship's log is saved on every player's device at each port, so any of them can carry on with her another day.
+
+- `marque/data.js`: ships, cargo, ports, upgrades and words. `marque/sea.js`: the chart. `marque/game.js`: the rules
+- `marque/officers.js`: the automatic officers. `marque/games.js`: the small puzzles
+- `marque/net.js`, `marque/art.js`, `marque/stations.js`, `marque/ui.js`: finding games, drawing, the six stations, and everything else on screen
+- When a change means old and new pages can't play together, raise `VER` in `marque/net.js` and the number in `marque/version.json`
+- `node tools/marque.js`: sends ships to sea with nobody aboard but automatic officers, and reports how the business did
+
 ## Rights
 
 PeerJS is used under the MIT licence, in `vendor/`. The fonts are under the SIL Open Font Licence.
