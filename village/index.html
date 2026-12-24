@@ -4,17 +4,17 @@
 <meta name="description" content="Chesterton, after dark. One of the neighbours isn't one of the neighbours."><meta name="theme-color" content="#0c1716">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Not Themselves"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="Not Themselves"><meta property="og:description" content="Chesterton, after dark. One of the neighbours isn't one of the neighbours. For 1 to 10 players."><meta property="og:type" content="website"><meta property="og:image" content="https://thiazzi1.github.io/make-no-treaty/village/preview.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="village/icon.png"><link rel="apple-touch-icon" href="village/icon.png"><link rel="stylesheet" href="village/style.css"></head>
+<link rel="manifest" href="village/manifest.webmanifest"><link rel="icon" href="village/icon.png"><link rel="apple-touch-icon" href="village/icon.png"><link rel="stylesheet" href="village/style.css"></head>
 <body>
 <canvas id="world"></canvas>
 <div id="hud" hidden>
-  <div id="top"><button id="menuB" aria-label="Menu">II</button><div id="bar"><i></i><span>Jobs done</span></div><button id="mapB">Map</button></div>
+  <div id="top"><button id="menuB" aria-label="Menu">II</button><div id="bar"><i></i><span>Jobs done</span></div><button id="mapB">Map</button></div><button id="cryB">Say</button><div id="cries" hidden></div>
   <div id="list"></div><div id="alarm" role="status" hidden></div><div id="toast" role="status"></div>
   <div id="acts"></div><div id="stick" hidden><i></i></div>
 </div>
 <main id="page"></main>
 <div id="veil" hidden><div id="modal" role="dialog"></div></div>
-<div id="wall" hidden><canvas></canvas><div id="wallTop"><button class="plain" id="wallX">Step back</button><div id="gate"><i></i><span></span></div></div></div>
+<div id="wall" hidden><canvas></canvas><div id="wallTop"><button class="plain" id="wallX">Step back</button><div id="gate"><i></i><span></span></div></div><button id="nade">Grenade</button></div>
 <div id="flash" hidden></div>
 <script src="js/data.js"></script><script src="js/art.js"></script><script src="js/art2.js"></script><script src="js/audio.js"></script>
 <script src="village/town.js"></script><script src="village/game.js"></script><script src="village/bots.js"></script><script src="village/net.js"></script><script src="village/draw.js"></script><script src="village/jobs.js"></script><script src="village/ui.js"></script>

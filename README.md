@@ -69,10 +69,18 @@ There is no build step. Run `python3 -m http.server` in this folder and open the
 
 ## Not Themselves
 
-A second game, in `village/`: https://thiazzi1.github.io/make-no-treaty/village/. Chesterton after dark, for 1 to 10 people. One or two of the villagers are Fleshwalkers, and computer villagers fill the empty places. Everyone looks like a figure from the main game, and every so often a raid hits one of the gates and has to be shot off the wall. Open games are listed on the title screen, so there is no code or link to share.
+A second game, in `village/`: https://thiazzi1.github.io/make-no-treaty/village/. Chesterton after dark, for 1 to 10 people. One or two of the villagers are Fleshwalkers, and computer villagers fill the empty places. Everyone looks like a figure from the main game, and every so often a raid hits one of the gates and has to be shot off the wall. Open games are listed on the title screen, so there is no code or link to share. If the person running the game leaves, somebody else's device takes over.
+
+- **Villagers** do jobs: small ones on the spot, and deliveries from one building to another. Some are told at the start that they're also the Deputy (one arrest), the Nurse (one revival) or the Night Watchman (sees further)
+- **Fleshwalkers** kill, sabotage, burrow between holes and borrow other people's faces for a few seconds
+- Gerald the cat hisses at Fleshwalkers, mostly
+- Anyone can call out short phrases while walking about. Computer villagers will come if asked
+- The end of each round lists awards and what really happened
+- The person running the game can change the length of meetings, the number of jobs, raids, special villagers and borrowed faces
 
 - `village/town.js`: the map. `village/game.js`: the rules. `village/bots.js`: what the computer villagers do, notice and say
 - `village/net.js`: finding and joining games. `village/draw.js`, `village/jobs.js`, `village/ui.js`: everything on screen
+- When a change means old and new pages can't play together, raise `VER` in `village/net.js` and the number in `village/version.json`. Old pages waiting on the title screen then update themselves
 - `node tools/village.js`: plays hundreds of games with computer villagers and reports who wins
 
 ## Rights

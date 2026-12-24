@@ -14,7 +14,10 @@ const Town = (() => {
   for (const l of LINKS) each(...l, i => { wall[i] = 0; }); for (const l of LOW) each(...l, i => { low[i] = 1; });
   const at = (x, y) => [x * C, y * C];
   const JOBS = { tune:['Tune the radio','radio',...at(4.6,5)], type:['Set the headline','clarion',...at(25.3,4.4)], chairs:['Put the chairs away','hall',...at(41.4,14)], candles:['Light the candles','church',...at(51.9,4.5)], pills:['Sort the medicines','sick',...at(64,5.6)], cord:['Start the spare generator','generator',...at(4.6,38.4)],
-    nuts:['Tighten the wheel nuts','workshop',...at(22,37)], boots:['Count the left boots','stores',...at(40.6,30.4)], tea:['Pour the tea','canteen',...at(52.6,30)], carrots:['Dig up the carrots','allot',...at(60.4,34)], water:['Fill the bucket','street',...at(28,23.7)], nails:['Mend the palisade','street',...at(3,22.4)] };
+    nuts:['Tighten the wheel nuts','workshop',...at(22,37)], boots:['Count the left boots','stores',...at(40.6,30.4)], tea:['Pour the tea','canteen',...at(52.6,30)], carrots:['Dig up the carrots','allot',...at(60.4,34)], water:['Fill the bucket','street',...at(28,23.7)], nails:['Mend the palisade','street',...at(3,22.4)],
+    goat:['Feed the goat','allot',...at(62.4,37.7)], ring:['Ring the church bell','church',...at(48.2,4.4)], dishes:['Wash the dishes','canteen',...at(49.8,36.8)], lock:['Open the safe','stores',...at(31.9,33.4)],
+    stew:['Take the stew to the Sick Bay','canteen',...at(45.9,30.2),'sick',...at(59.2,6.6)], post:['Take the post to the Village Hall','clarion',...at(18.4,4.8),'hall',...at(31.5,5.2)], oil:['Take the oil to the generator','stores',...at(40.3,35.6),'generator',...at(8.2,37.4)] }; // the last three are deliveries, with somewhere to take it
+  const jobAt = (id, st) => { const J = JOBS[id]; return st && J[4] ? [J[4], J[5], J[6]] : [J[1], J[2], J[3]]; };
   const FIX = { lights:[['generator',...at(10.8,32.2)]], radio:[['radio',...at(11.6,10.4)]], boiler:[['canteen',...at(46.2,36.6)],['workshop',...at(26.6,31.4)]] };
   const HOLES = [[...at(11.7,5.5),1],[...at(10.7,38.7),0],[...at(18.4,10.6),3],[...at(17.4,31.4),4],[...at(32.4,37.6),2],[...at(48.4,12.6),6],[...at(53,36.8),5],[...at(59.4,11.8),8],[...at(57.3,39.6),7]].map(([x, y, to]) => ({ x, y, to }));
   const GATES = [['West Gate', ...at(3.2, 22.5)],['East Gate', ...at(63.7, 22.5)]];
@@ -40,6 +43,6 @@ const Town = (() => {
   }
   // wall edges, for working out what you can see
   const SEGS = []; { const w = (x, y) => x < 0 || y < 0 || x >= W || y >= H || wall[y * W + x]; for (let y = 1; y < H; y++) for (let s = -1, x = 0; x <= W; x++) { const e = x < W && !!w(x, y) !== !!w(x, y - 1); if (e && s < 0) s = x; if (!e && s >= 0) { SEGS.push([s * C, y * C, x * C, y * C]); s = -1; } } for (let x = 1; x < W; x++) for (let s = -1, y = 0; y <= H; y++) { const e = y < H && !!w(x, y) !== !!w(x - 1, y); if (e && s < 0) s = y; if (!e && s >= 0) { SEGS.push([x * C, s * C, x * C, y * C]); s = -1; } } }
-  return { C, W, H, R, ROOMS, LINKS, LOW, JOBS, FIX, HOLES, BELL, GATES, wall, low, free, move, sees, roomAt, roomName, dist, step, field, SEGS, solid };
+  return { C, W, H, R, ROOMS, LINKS, LOW, JOBS, jobAt, FIX, HOLES, BELL, GATES, wall, low, free, move, sees, roomAt, roomName, dist, step, field, SEGS, solid };
 })();
 if (typeof module !== 'undefined') { module.exports = Town; global.Town = Town; }

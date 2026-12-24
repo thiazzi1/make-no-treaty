@@ -439,5 +439,12 @@
   "group": "Interface",
   "use": "New almanac entry",
   "seconds": 0.9
+ },
+ {
+  "id": "hiss",
+  "file": "hiss.mp3",
+  "group": "Village",
+  "use": "Gerald",
+  "seconds": 0.7
  }
 ]
