@@ -1,7 +1,7 @@
 // Finding and joining games. There is no server and no code to type: every open game sits in one of a few numbered
 // places on the free PeerJS service, and the title screen simply knocks on all of them and lists whoever answers.
 const Net = (() => {
-  const VER = 1, SLOTS = 6, ID = i => `no-treaty-marque-v${VER}-${i}`, opt = () => window.NETOPT || {};
+  const VER = 2, SLOTS = 6, ID = i => `no-treaty-marque-v${VER}-${i}`, opt = () => window.NETOPT || {};
   let peer = null, mode = '', conns = new Map(), slot = -1, link = null, heard = 0, hooks = {}, timers = [], retry = 0, me = null, epoch = 0;
   const token = (() => { let t; try { t = sessionStorage.getItem('lm-token'); if (!t) { const [last, at] = (localStorage.getItem('lm-last') || '').split('|'), ago = Date.now() - at; if (last && ago > 4500 && ago < 1e7) t = last; } } catch {} /* closed the page and opened it again: still the same person, unless that page is still open */ t = t || Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('lm-token', t); } catch {} return t; })();
   setInterval(() => { if (mode === 'host' || mode === 'guest') try { localStorage.setItem('lm-last', token + '|' + Date.now()); } catch {} }, 2000);

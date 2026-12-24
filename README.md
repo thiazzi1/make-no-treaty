@@ -92,13 +92,15 @@ A second game, in `village/`: https://thiazzi1.github.io/make-no-treaty/village/
 
 ## Letters of Marque
 
-A third game, in `marque/`: https://thiazzi1.github.io/make-no-treaty/marque/. One privately owned gunboat in the South China War, for 1 to 6 people working together. Find enemy shipping, make it stop, empty it, and sell what you get before the wages are due. Open games are listed on the title screen, as in the other two.
+A third game, in `marque/`: https://thiazzi1.github.io/make-no-treaty/marque/. One privately owned gunboat in the South China War, for 1 to 6 people working together. Find enemy shipping, make it stop, empty it, and sell what you get before the wages are due. The bank wants $250,000 back. Pay it and the ship is yours, which is how you win.
+
+The chart runs from Mombasa to Honolulu: 12 ports, 8 stretches of ocean, 16 kinds of ship, 15 kinds of cargo, 18 improvements, 25 curiosities and 7 weapons. Some of the ships are for fighting. The frigates, destroyers and carrier groups are for running away from. Open games are listed on the title screen, as in the other two.
 
 Everybody runs one station and sees only their part of what's happening. Automatic officers cover empty stations, and anyone can move to one of those at any time.
 
-- **Captain**: the chart, the wheel, and keeping two ships together while people climb between them
+- **Captain**: the chart, the wheel, the view from the bridge, and keeping two ships together while people climb between them
 - **Communications**: tuning the radar, working out what each contact is, checking papers, hailing, jamming and intercepted messages
-- **Weapons**: the gun, torpedoes, and shooting down whatever's coming the other way
+- **Weapons**: the gun, torpedoes, missiles and stranger things, and shooting down whatever's coming the other way
 - **Boarding**: sending named crew through a ship compartment by compartment, and getting them back before she sinks
 - **Engineer**: never enough power, plus fires, floods and repairs
 - **Quartermaster**: packing the hold, appraising cargo, and knowing which port pays best
