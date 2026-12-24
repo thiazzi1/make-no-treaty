@@ -197,5 +197,5 @@ const coach = (() => {
   return me;
 })();
 const snd = store.get('mnt2-snd') || store.get('make-no-treaty-1-snd'); if (snd) { Sound.set('music', snd.music); Sound.set('sfx', snd.sfx); }
-(document.fonts && document.fonts.ready || Promise.resolve()).then(() => { migrate(); show('title'); if (location.hash === '#today') dailyPage(); const dl = /duel=([a-z0-9]+)/i.exec(location.hash); if (dl) net.join(dl[1]); });
+(document.fonts && document.fonts.ready || Promise.resolve()).then(() => { migrate(); show('title'); if (location.hash === '#today') dailyPage(); if (/^#duel/.test(location.hash)) net.lobby(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

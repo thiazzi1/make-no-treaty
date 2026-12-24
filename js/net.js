@@ -1,36 +1,51 @@
 // Duels between two devices. One player's device runs the battle and tells the other what happened, fifteen times a second.
 // The two are introduced by the free PeerJS service (peerjs.com), then talk directly. Nothing is sent anywhere until somebody chooses to play online.
 const net = (() => {
-  const V_ = 1, F = ['n','id','side','lane','x','y','hp','max','atk','hitT','move','walk','stag','jump','hop','from','glad','dread','weakT','cov','age'], S = ['bar','time','t','wall'];
-  let peer = null, conn = null, code = '', setup = null, known = new Map(), last = null, heard = 0, beat = null, evs = [], shots = [], since = 0, want = [0, 0], score = [0, 0], quiet = false;
-  const me = { live:false, host:false, side:0, after, cmd, leave, host_, join, wake };
+  const V_ = 2, F = ['n','id','side','lane','x','y','hp','max','atk','hitT','move','walk','stag','jump','hop','from','glad','dread','weakT','cov','age'], S = ['bar','time','t','wall'];
+  let peer = null, conn = null, setup = null, known = new Map(), last = null, heard = 0, beat = null, evs = [], shots = [], since = 0, want = [0, 0], score = [0, 0], quiet = false;
+  const me = { live:false, host:false, side:0, after, cmd, bye, leave, host_, lobby, wake };
   const num = v => Math.round(v * 100) / 100, say = m => { if (conn && conn.open) conn.send(m); };
   const lib = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
   const page = html => { Sound.music('shop-requisitions'); show('skirmish'); $('skirmish').scrollTop = 0; $('skBody').onclick = null; $('skBody').innerHTML = html + '<div class="row"><span></span><button id="skNo" class="plain">Leave</button></div>'; $('skNo').onclick = () => { leave(); show('title'); }; };
-  const gone = t => { if (!me.host || me.live) return lost(t); conn = null; clearInterval(beat); const w = document.querySelector('.wait'); if (w) w.textContent = 'They left. Still waiting…'; }; // an invitation stays open until the battle starts
+  const gone = t => { if (!me.host || me.live) return lost(t); conn = null; clearInterval(beat); const w = document.querySelector('.wait'); if (w) w.textContent = 'They left. Still waiting…'; }; // a duel stays on the list until the battle starts
   const lost = t => { const was = conn || peer; leave(); if (was) { cancelAnimationFrame(raf); B = null; show('title'); dialog(`<h2>Nobody there</h2><p>${t}</p>`, [['Right', () => {}]]); } };
-  function leave() { me.live = false; clearInterval(beat); const c = conn, p = peer; conn = peer = null; try { if (c) { if (c.open) c.send({ t:'bye' }); setTimeout(() => c.close(), 200); } if (p) setTimeout(() => p.destroy(), 400); } catch {} if (/duel=/.test(location.hash)) history.replaceState(null, '', location.pathname); }
+  function leave() { me.live = me.host = false; clearInterval(beat); for (const c of watchers) try { if (c.open && c !== conn) c.send({ t:'bye' }); } catch {} stop(); const c = conn, p = peer; conn = peer = null; try { if (c) { if (c.open) c.send({ t:'bye' }); setTimeout(() => c.close(), 200); } if (p) setTimeout(() => p.destroy(), 400); } catch {} }
   function wire(c) {
     conn = c; heard = Date.now(); quiet = false; c.on('data', m => { if (conn !== c) return; heard = Date.now(); if (quiet) { quiet = false; $('hint').classList.remove('on'); } try { got(m); } catch (e) { console.warn(e); } }); c.on('close', () => conn === c && gone('The other player has gone. It may have been something you said.'));
-    clearInterval(beat); beat = setInterval(() => { say({ t:'hi' }); const q = Date.now() - heard; if (q > 45000) lost('The connection dropped and did not come back.'); else if (q > 45000) return; else if (q > 4000 && screen === 'battle' && !quiet) { quiet = true; hint('Waiting for the other side…', 40000); } }, 1500);
+    clearInterval(beat); beat = setInterval(() => { say({ t:'hi' }); const q = Date.now() - heard; if (q > 45000) lost('The connection dropped and did not come back.'); else if (q > 4000 && screen === 'battle' && !quiet) { quiet = true; hint('Waiting for the other side…', 40000); } }, 1500);
   }
-  const wrong = e => lost(e && e.type === 'peer-unavailable' ? 'That invitation is no longer open. Ask for a new link.' : 'The connection could not be made. Some mobile networks block it, so try on wifi.');
-  // ---------- meeting ----------
+  const wrong = m => lost(typeof m === 'string' ? m : 'The connection could not be made. Some mobile networks block it, so try on wifi.');
+  // ---------- meeting: every open duel sits in one of a few numbered places, and the list knocks on all of them ----------
+  const SLOTS = 6, ID = i => `mnt-duel-v${V_}-${i}`, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const whoami = () => { try { return JSON.parse(localStorage.getItem('nt-who')) || {}; } catch { return {}; } }, setName = n => { try { localStorage.setItem('nt-who', JSON.stringify({ ...whoami(), name:n })); } catch {} }; // shared with Not Themselves
+  const myName = () => String(whoami().name || '').slice(0, 12) || 'Somebody';
+  let timer = null, watchers = new Set();
+  function stop() { clearInterval(timer); timer = null; watchers = new Set(); }
+  function lobby(note) {
+    leave(); page(`<h2>Online duels</h2><p class="from">${note || 'Join somebody who is waiting, or start one and wait for them.'}</p><label class="nameL">Your name<input id="netName" maxlength="12" autocomplete="off" autocapitalize="words" value="${esc(whoami().name || '')}"></label><b>Open duels</b><div id="netList"></div><div class="row"><button id="netNew">Start a new duel</button></div><p class="tip">You will be connected to each other directly, with an introduction from peerjs.com. Wifi works best.</p>`); $('skNo').textContent = 'Back';
+    $('netName').oninput = e => setName(e.target.value.trim()); const named = f => { if (!whoami().name) { $('netName').focus(); $('netName').classList.add('ask'); return; } Sound.start(); f(); };
+    $('netNew').onclick = () => named(() => { leave(); SK.players = 'net'; skirmish(); }); browse(named);
+  }
+  async function browse(named) {
+    const found = new Map(), wait = {}, state = Array(SLOTS).fill(''); let off = false, p = null; const here = () => p === peer && !conn && $('netList');
+    const draw = () => { const el = $('netList'); if (!el || conn) return; el.innerHTML = [...found].map(([i, x]) => `<button class="open" data-s="${i}" ${x.busy ? 'disabled' : ''}><img src="${icon(FACTIONS[x.me].roster[0])}" alt=""><span><b>${esc(x.name)}'s duel</b>${FACTIONS[x.me].name}. ${SKNAME[x.scene]}, ${KINDS[x.kind].toLowerCase()}.</span><i>${x.busy ? 'Fighting' : 'Join'}</i></button>`).join('') || `<p class="tip">${off ? 'The introduction service could not be reached. Check your connection.' : state.every(Boolean) ? state.includes('b') ? 'There may be a duel that this network can\'t reach. If somebody is waiting for you, try wifi, or give it a minute.' : 'Nobody is waiting right now. Start one and it will appear here for everyone else.' : 'Looking for duels…'}</p>`;
+      el.onclick = e => { const b = e.target.closest('[data-s]'), x = b && found.get(+b.dataset.s); if (x) named(() => { if (!x.c.open) return lobby('That duel has just closed.'); stop(); me.host = false; me.side = 1; score = [0, 0]; wire(x.c); say({ t:'join', name:myName() }); page('<h2>Online duel</h2><p class="from">Joining…</p>'); }); }; };
+    draw(); try { await lib(); } catch { off = true; return draw(); } if (peer || conn || !$('netList')) return; p = peer = new Peer(window.NETOPT || {});
+    const knock = i => { if (!here() || p.destroyed || p.disconnected || found.has(i) || wait[i]) return; const c = p.connect(ID(i), { reliable:true }); if (!c) return; wait[i] = c; const end = s => { clearTimeout(to); if (wait[i] === c) delete wait[i]; if (found.get(i)?.c === c) found.delete(i); state[i] = s; draw(); }, to = setTimeout(() => { if (!found.has(i)) { end('b'); try { c.close(); } catch {} } }, 11000);
+      c.on('data', m => { if (conn || !m) return; if (m.t === 'bye') return end('x'); if (m.t === 'info' && FACTIONS[m.me] && SKNAME[m.scene] && KINDS[m.kind]) { clearTimeout(to); delete wait[i]; state[i] = 'x'; const old = found.get(i), x = { c, name:String(m.name).slice(0, 12), me:m.me, scene:m.scene, kind:m.kind, busy:!!m.busy }; found.set(i, x); if (!old || old.busy !== x.busy) draw(); } }); c.on('close', () => { if (conn !== c) end('x'); }); wait['e' + i] = end; };
+    p.on('open', () => { if (here()) for (let i = 0; i < SLOTS; i++) knock(i); });
+    p.on('error', e => { if (!here()) return; const m = /duel-v\d+-(\d+)/.exec(e.message || ''); if (e.type === 'peer-unavailable') { if (m && wait[m[1]]) { const c = wait[m[1]]; wait['e' + m[1]]('x'); try { c.close(); } catch {} } } else { off = true; draw(); } });
+    clearInterval(timer); timer = setInterval(() => { if (!here()) return; if (p.disconnected && !p.destroyed) return wake(); for (let i = 0; i < SLOTS; i++) knock(i); }, 4000);
+  }
   async function host_() {
-    leave(); setup = { me:SK.me, foe:null, kind:SK.kind, scene:SK.scene }; score = [0, 0]; const A = 'BCDFGHJKLMNPQRSTVWXZ23456789'; code = Array.from({ length:6 }, () => A[Math.floor(Math.random() * A.length)]).join(''); const link = PLAY_URL + '#duel=' + code;
-    page('<h2>Online duel</h2><p class="from">Setting up…</p>'); try { await lib(); } catch { return wrong(); }
-    peer = new Peer('make-no-treaty-' + code, window.NETOPT || {}); const mine = peer; peer.on('error', e => { if (mine === peer && !(conn && conn.open)) wrong(e); });
-    peer.on('open', () => { if (mine !== peer || conn) return; page(`<h2>Online duel</h2><p class="from">${FACTIONS[setup.me].name}, on the left. ${SKNAME[setup.scene]}.</p><p>Send this link to the other player and leave this page open. The duel starts when they have chosen an army.</p><textarea id="shareText" rows="2" readonly>${link}</textarea><div class="row"><button id="netShare">Send the link</button><b class="wait" role="status">Waiting for them…</b></div><p class="tip">You will be connected to each other directly, with an introduction from peerjs.com. Wifi works best.</p>`);
-      $('netShare').onclick = () => { const m = `Duel me at Make No Treaty.\n${link}`; if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ text:m }).catch(() => {}); else (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => $('netShare').textContent = 'Copied', () => $('shareText').select()); }; });
-    peer.on('connection', c => { if (conn && Date.now() - heard < 5000) return c.on('open', () => { c.send({ t:'full' }); setTimeout(() => c.close(), 300); }); c.on('open', () => { const old = conn; me.live = false; wire(c); if (old) old.close(); me.host = true; me.side = 0; say({ t:'hello', v:V_, me:setup.me, kind:setup.kind, scene:setup.scene }); const w = document.querySelector('.wait'); if (w) w.textContent = 'They are here, choosing an army…'; Sound.sfx('unit-ready'); }); });
-  }
-  async function join(k) {
-    leave(); code = String(k).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); history.replaceState(null, '', '#duel=' + code); page('<h2>Online duel</h2><p class="from">Finding the other player…</p>'); try { await lib(); } catch { return wrong(); }
-    score = [0, 0]; peer = new Peer(window.NETOPT || {}); const mine = peer; let tries = 0, t;
-    // the other player's phone may be asleep, or in another app while they send the link, so keep knocking for two minutes
-    const knock = () => { if (mine !== peer || conn) return; if (peer.disconnected) peer.reconnect(); const c = peer.connect('make-no-treaty-' + code, { reliable:true }); clearTimeout(t); t = setTimeout(() => { if (mine === peer && !conn) wrong(); }, 25000); if (c) c.on('open', () => { clearTimeout(t); if (conn || mine !== peer) return c.close(); me.host = false; me.side = 1; wire(c); }); };
-    peer.on('error', e => { if (mine !== peer || conn && conn.open) return; if (e.type === 'peer-unavailable' && ++tries < 40) { clearTimeout(t); const p = document.querySelector('#skBody .from'); if (p) p.textContent = 'Looking for the other player. If this takes a while, ask them to open the game again on the page with the link.'; return setTimeout(knock, 3000); } wrong(e); });
-    fulls = 0; knocker = knock; let first = true; peer.on('open', () => { if (first) { first = false; knock(); } });
+    leave(); setup = { me:SK.me, foe:null, kind:SK.kind, scene:SK.scene }; score = [0, 0]; page('<h2>Online duel</h2><p class="from">Putting your duel on the list…</p>'); const mark = setup; try { await lib(); } catch { return wrong(); } if (setup !== mark || peer) return; let n = 0;
+    const info = () => ({ t:'info', name:myName(), me:setup.me, kind:setup.kind, scene:setup.scene, busy:!!conn }), tell = () => { for (const c of watchers) try { if (c.open && c !== conn) c.send(info()); } catch {} };
+    const claim = () => { const p = peer = new Peer(ID(n), window.NETOPT || {}); let up = false;
+      p.on('open', () => { if (p !== peer || up) return; up = true; me.host = true; me.side = 0; page(`<h2>Your duel is open</h2><p class="from">${FACTIONS[setup.me].name}, on the left. ${SKNAME[setup.scene]}, ${KINDS[setup.kind].toLowerCase()}.</p><p>It's on the list under “Online duel” on the title screen. Anyone can tap to join, and they choose their own army.</p><b class="wait" role="status">Waiting for somebody…</b><p class="tip">Keep this page open while you wait.</p>`); });
+      p.on('error', e => { if (p !== peer) return; if (!up && e.type === 'unavailable-id') { try { p.destroy(); } catch {} if (++n < SLOTS) claim(); else wrong('Six duels are already open. Join one of those, or try again in a minute.'); } else if (!up) wrong(); });
+      p.on('connection', c => { c.on('open', () => { if (p !== peer || watchers.size > 30) return c.close(); watchers.add(c); c.send(info()); }); c.on('close', () => watchers.delete(c));
+        c.on('data', m => { if (p !== peer || !m || m.t !== 'join' || conn === c) return; if (conn && Date.now() - heard < 5000) return c.send({ t:'full' }); const old = conn; me.live = false; wire(c); if (old) old.close(); say({ t:'hello', v:V_, me:setup.me, kind:setup.kind, scene:setup.scene }); const w = document.querySelector('.wait'); if (w) w.textContent = `${String(m.name || 'Somebody').slice(0, 12)} is here, choosing an army…`; Sound.sfx('unit-ready'); tell(); }); }); };
+    claim(); clearInterval(timer); timer = setInterval(() => { if (!me.host) return; if (peer && peer.disconnected) wake(); tell(); }, 1500);
   }
   function choose() {
     page(`<h2>Online duel</h2><p class="from">${FACTIONS[setup.me].name} are waiting on the left. ${SKNAME[setup.scene]}, ${KINDS[setup.kind].toLowerCase()}.</p><b>Your army</b><div class="pick">${Object.keys(FACTIONS).map(f => `<button data-f="${f}">${FACTIONS[f].name}</button>`).join('')}</div>`);
@@ -39,13 +54,13 @@ const net = (() => {
   // ---------- talking ----------
   function got(m) {
     if (!m || typeof m !== 'object') return;
-    if (m.t === 'bye') return gone('The other player has gone home.'); if (m.t === 'full') { if (fulls++ > 2) return lost('Somebody else got there first.'); conn = null; clearInterval(beat); return setTimeout(() => knocker && knocker(), 2500); }
+    if (m.t === 'bye') return gone('The other player has gone home.'); if (m.t === 'full') return lobby('Somebody else got there first.');
     if (me.host) { if (m.t === 'army' && FACTIONS[m.f]) { setup.foe = m.f; start(); } if (m.t === 'send' && me.live && B && !B.over && V.P && UNITS[m.id] && B.side[1].units.includes(m.id) && m.l >= 0 && m.l < LANES) { V.P[1].sel = m.id; duel.send(1, m.l | 0, 1); } if (m.t === 'charge' && me.live && B && !B.over && B.side[1].units.includes(m.id)) B.charge(1, m.id); if (m.t === 'again') { want[1] = 1; both(); } }
     else { if (m.t === 'hello') { if (m.v !== V_) return lost('One of you has an older version. Both of you should reload the page.'); if (!FACTIONS[m.me] || !SKNAME[m.scene] || !KINDS[m.kind]) return; setup = { me:m.me, kind:m.kind, scene:m.scene }; choose(); } if (m.t === 'start' && FACTIONS[m.foe]) { setup.foe = m.foe; begin(+m.seed); } if (m.t === 's') { last = m; inbox.push(m); if (inbox.length > 40) inbox.shift(); } if (m.t === 'again') { want[0] = 1; } }
   }
   function start() { const seed = Math.floor(Math.random() * 1e9); say({ t:'start', foe:setup.foe, seed }); begin(seed); }
   function both() { if (want[0] && want[1]) start(); }
-  let inbox = [], fulls = 0, knocker = null;
+  let inbox = [];
   function begin(seed) {
     want = [0, 0]; known = new Map(); evs = []; shots = []; inbox = []; since = 0; me.live = true; $('veil').hidden = true; const side = f => ({ units:FACTIONS[f].roster, mods:{}, plenty:1, rate:1.15 * EVEN[f] });
     fight({ duel:1, type:setup.kind, time:120, scene:setup.scene, ground:SKGROUND[setup.scene], cover:SKCOVER[setup.scene] || ['wall','log','rock'], rnd:rng(seed), left:side(setup.me), right:side(setup.foe) }, { tip:`You are on the ${me.side ? 'right' : 'left'}. ${setup.kind === 'flags' ? 'Hold more flags than they do.' : 'Get your people off the far edge.'}`, track:THEME[me.side ? setup.foe : setup.me], quit:() => { leave(); show('title'); }, done:over }); if (!me.host) B.step = follow;
@@ -54,6 +69,7 @@ const net = (() => {
     const w = b.over.win ? 0 : 1, mine = w === me.side; score[w]++; Sound.sfx(mine ? 'cheer' : 'medal-1'); honour('duel'); takeHonours(); const box = wait => dialog(`<h2>${mine ? 'You win' : 'They win'}</h2><p>${mine ? 'Try not to go on about it.' : 'You could say the connection was bad.'} ${score[0] + score[1] > 1 ? `That makes it ${score[me.side]} to ${score[1 - me.side]}.` : ''}</p><div class="sums"><span>You stopped</span><b>${b.side[1 - me.side].lost}</b><span>They stopped</span><b>${b.side[me.side].lost}</b></div>${wait ? '<p class="tip" role="status">Waiting for the other side to get their breath back.</p>' : ''}`, [...(wait ? [] : [['Rematch', () => { say({ t:'again' }); want[me.side] = 1; box(1); if (me.host) both(); }]]), ['Leave', () => { leave(); show('title'); }]]); box();
   }
   function wake() { try { if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); } catch {} } // phones cut the line when you switch apps
+  function bye() { say({ t:'bye' }); for (const c of watchers) try { if (c !== conn) c.send({ t:'bye' }); } catch {} }
   function cmd(t, d) { say({ t, ...d }); }
   // ---------- the device running the battle ----------
   const pack = u => F.map(k => k === 'cov' ? (u.cov ? 1 : 0) : typeof u[k] === 'number' ? num(u[k]) : u[k] === undefined ? 0 : u[k]);
@@ -82,5 +98,4 @@ const net = (() => {
   return me;
 })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) net.wake(); });
-addEventListener('pagehide', () => net.cmd('bye'));
-addEventListener('hashchange', () => { const m = /duel=([a-z0-9]+)/i.exec(location.hash); if (m) net.join(m[1]); });
+addEventListener('pagehide', () => net.bye());
