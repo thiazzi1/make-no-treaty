@@ -47,7 +47,7 @@ Object.assign(Game.prototype, {
   },
   // ---------- talking ----------
   prepare(by, body) {
-    const M = this.meet; this.seats.forEach((s, n) => { if (!s.ai) return; const A = s.ai; A.say = []; A.vote = 24 + this.rnd() * 26; if (!s.alive || !s.bot) return; const saying = [], other = j => this.seats[j] && this.seats[j].alive && j !== n; A.accused = 0;
+    const M = this.meet; this.seats.forEach((s, n) => { if (!s.ai) return; const A = s.ai; A.say = []; A.vote = RULES.voteAfter + this.rnd() * .3; if (!s.alive || !s.bot) return; const saying = [], other = j => this.seats[j] && this.seats[j].alive && j !== n; A.accused = 0;
       if (s === by) saying.push(body ? { txt:this.tell('found', { v:this.seats[body.i].name, r:M.room }) } : { txt:this.tell('bell') });
       if (!s.beast) {
         for (const j in A.wrong) A.sus[j] += .5; A.wrong = {}; const caught = Object.keys(A.saw).map(Number).filter(other); for (const j in A.saw) A.sus[j] = 1; A.sus = A.sus.map((v, j) => v >= 1 ? v : v * .8 + this.rnd() * .12);
@@ -55,16 +55,17 @@ Object.assign(Game.prototype, {
         if (caught.length) { const j = caught[0]; saying.push({ kind:'saw', who:j, txt:this.tell('saw', { x:this.seats[j].name, w:A.saw[j].what, r:A.saw[j].room }) }); }
         else { const top = A.sus.map((v, j) => [v, j]).filter(e => other(e[1])).sort((a, b) => b[0] - a[0])[0], pal = Object.keys(A.with).map(Number).filter(j => other(j) && A.with[j] > 12).sort((a, b) => A.with[b] - A.with[a])[0]; if (top && top[0] > .36 && body) saying.push({ kind:'sus', who:top[1], txt:this.tell('near', { x:this.seats[top[1]].name, r:M.room }) }); else if (pal !== undefined && this.rnd() < .5) saying.push({ kind:'ok', who:pal, txt:this.tell('ok', { x:this.seats[pal].name }) }); else if (this.rnd() < .55) saying.push({ txt:this.rnd() < .5 ? this.tell('none') : this.tell('where', { r:s.last, j:A.job }) }); }
       } else { A.sus = this.seats.map((q, j) => q.beast ? 0 : this.rnd() * .4); const L = this.alive(false).filter(q => q !== s), q = this.pick(L); if (q && this.rnd() < .5) { A.sus[this.seats.indexOf(q)] = .6; saying.push({ kind:'sus', who:this.seats.indexOf(q), txt:this.tell('near', { x:q.name, r:body ? M.room : q.last }) }); } else saying.push({ txt:this.tell('where', { r:this.pick(['radio','clarion','hall','sick','stores','canteen','allot'].filter(r => r !== M.room)), j:A.job }) }); }
-      let at = s === by ? 1.5 : 4 + this.rnd() * 14; for (const c of saying) { A.say.push({ ...c, at }); at += 3 + this.rnd() * 3; } });
+      let at = s === by ? .3 : .6 + this.rnd() * 2.2; for (const c of saying) { A.say.push({ ...c, at }); at += .5 + this.rnd() * .6; } });
   },
   speak(s, c) { if (c.who !== undefined && !this.seats[c.who].alive) return; this.put(s, c.txt); if (c.kind) this.heard(this.seats.indexOf(s), c.kind, c.who); },
-  asked() { const age = RULES.meet - this.t; this.shuffle(this.alive().filter(s => s.bot)).slice(0, 4).forEach((s, i) => { s.ai.say.push({ at:age + 1.5 + i * 1.8, txt:this.tell('where', { r:s.beast && s.last === this.meet.room ? 'canteen' : s.last, j:s.ai.job }) }); s.ai.vote = Math.max(s.ai.vote, age + 12); }); },
+  asked() { const age = RULES.meet - this.t; this.shuffle(this.alive().filter(s => s.bot)).slice(0, 4).forEach((s, i) => { s.ai.say.push({ at:age + .5 + i * .6, txt:this.tell('where', { r:s.beast && s.last === this.meet.room ? 'canteen' : s.last, j:s.ai.job }) }); }); },
   heard(by, kind, who) { // everyone listening makes up their own mind
     const M = this.meet, age = RULES.meet - this.t; M.claims.push({ by, kind, who }); if (kind !== 'ok') M.accused[who] = (M.accused[who] || 0) + 1; const T = this.seats[who], real = !this.seats[by].bot;
     for (const s of this.alive()) { const n = this.seats.indexOf(s), A = s.ai; if (!s.bot || n === by || !A) continue;
-      if (n === who) { if (kind !== 'ok' && !A.accused++) { A.say.push({ at:age + 1.5 + this.rnd() * 2, txt:this.tell('denied', { r:s.beast && s.last === M.room ? 'canteen' : s.last }) }); A.sus[by] = Math.min(.95, A.sus[by] + (s.beast ? .5 : .3)); } continue; }
+      if (n === who) { if (kind !== 'ok' && !A.accused++) { A.say.push({ at:age + .5 + this.rnd() * .7, txt:this.tell('denied', { r:s.beast && s.last === M.room ? 'canteen' : s.last }) }); A.sus[by] = Math.min(.95, A.sus[by] + (s.beast ? .5 : .3)); } continue; }
       if (s.beast && T.beast) continue; const trust = Math.max(0, 1 - A.sus[by] * 1.2), know = (A.with[who] || 0) > 14 ? .45 : 1; const add = { saw:.52, sus:.2, ok:-.22 }[kind] * trust * know * (real ? 1.1 : 1); if (A.sus[who] < 1) A.sus[who] = Math.max(0, Math.min(.98, A.sus[who] + add));
-      if (kind === 'sus' && A.sus[who] > .45 && !A.agreed && this.rnd() < .22) { A.agreed = 1; A.say.push({ at:age + 2 + this.rnd() * 4, txt:this.tell('agree', { x:T.name }) }); } }
+      if (kind === 'sus' && A.sus[who] > .45 && !A.agreed && this.rnd() < .22) { A.agreed = 1; A.say.push({ at:age + .6 + this.rnd() * 1.2, txt:this.tell('agree', { x:T.name }) }); } }
+    for (const s of this.alive()) { const n = this.seats.indexOf(s); if (s.bot && s.ai && M.votes[n] !== undefined) M.votes[n] = this.choose(s); } // they vote at once, but can still be talked round until the last real person has voted
   },
   choose(s) {
     const n = this.seats.indexOf(s), A = s.ai; A.agreed = 0; const L = A.sus.map((v, j) => [v + (this.meet.accused[j] || 0) * (s.beast ? .12 : .03), j]).filter(e => e[1] !== n && this.seats[e[1]] && this.seats[e[1]].alive && !(s.beast && this.seats[e[1]].beast)).sort((a, b) => b[0] - a[0]);

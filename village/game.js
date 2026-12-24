@@ -1,15 +1,19 @@
 // The rules. One device (the host) runs this for everybody. It never touches the screen, so it can also be tested on its own.
-const RULES = { speed:172, sight:330, beastSight:390, darkSight:125, reach:74, killReach:78, cool:24, sab:28, boiler:45, bellWait:15, meet:90, voteAfter:8, jobs:6, max:10, looks:16, gate:120, raidFirst:32, raidGap:42, raidLen:34, shot:.24 };
+const RULES = { speed:172, sight:330, beastSight:390, darkSight:125, reach:74, killReach:78, cool:24, sab:28, boiler:45, bellWait:15, meet:45, voteAfter:4, jobs:6, max:10, looks:16, gate:120, raidFirst:32, raidGap:42, raidLen:34, shot:.24 };
 const FOES = [{ hp:1, time:15, hit:4 },{ hp:2, time:13, hit:5 },{ hp:2, time:8.5, hit:6 },{ hp:6, time:10, hit:11 }]; // levy, warrior, demoniac, fleshwalker: shots to stop, seconds to reach the wall, damage
 const FOLK = ['Dennis','Barbara','Colin','Maureen','Keith','Graham','Pat','Trevor','Wendy','Derek','Norman','Janet','Clive','Hazel','Malcolm','Jean'];
 const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// A look is figure.coat.hat.hatcolour.skin.carrying, where 0 means "as the figure comes". Checked here because it arrives from other people's devices.
+const LOOKN = [16, 13, 12, 11, 8, 8], cleanLook = l => { const a = String(l ?? '').split('.'), o = LOOKN.map((n, i) => { const v = parseInt(a[i], 10); return v >= 0 && v < n ? v : 0; }); while (o.length > 1 && !o[o.length - 1]) o.pop(); return o.join('.'); };
 class Game {
   constructor(o = {}) { this.rnd = o.rnd || Math.random; this.size = o.size || 8; this.beasts = o.beasts || 0; this.seats = []; this.phase = 'lobby'; this.t = 0; this.rosV = 1; this.round = 0; this.raids = 0; this.clearRound(); }
   clearRound() { this.bodies = []; this.sabo = null; this.sabWait = 0; this.bellT = RULES.bellWait; this.log = []; this.ev = []; this.meet = null; this.out = null; this.over = null; this.clock = 0; this.done = 0; this.need = 1; this.valves = [0, 0]; this.raid = null; this.raidT = RULES.raidFirst; }
   pick(a) { return a[Math.floor(this.rnd() * a.length)]; }
   shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   // ---------- seats ----------
-  freeLook(want) { const used = this.seats.map(s => s.look); if (want >= 0 && want < RULES.looks && !used.includes(want)) return want; return this.pick([...Array(RULES.looks).keys()].filter(i => !used.includes(i))); }
+  freeLook(want, self) { // people can look however they like, but not exactly like somebody else
+    const used = this.seats.filter(s => s !== self).map(s => s.look); if (want === -1) { const figs = used.map(l => parseInt(l, 10)); return String(this.pick([...Array(RULES.looks).keys()].filter(i => !figs.includes(i)))); }
+    let l = cleanLook(want); for (let k = 1; used.includes(l) && k < LOOKN[1]; k++) { const a = l.split('.'); a[1] = (+(a[1] || 0) + 1) % LOOKN[1]; l = cleanLook(a.join('.')); } return l; }
   freeName(n) { n = String(n || 'Somebody').replace(/[<>&"]/g, '').trim().slice(0, 12) || 'Somebody'; let m = n, k = 2; while (this.seats.some(s => s.name.toLowerCase() === m.toLowerCase())) m = n.slice(0, 10) + ' ' + k++; return m; }
   humans() { return this.seats.filter(s => s.token).length; }
   sit(token, name, look) { // returns the seat number, or -1 if there is no room
@@ -66,7 +70,7 @@ class Game {
   // ---------- things people do ----------
   act(i, a) {
     const s = this.seats[i]; if (!s || !a) return; const near = (x, y, r = RULES.reach) => Math.hypot(s.x - x, s.y - y) <= r;
-    if (a.k === 'say') return this.say(s, a); if (a.k === 'vote') return this.vote(s, a.to);
+    if (a.k === 'say') return this.say(s, a); if (a.k === 'vote') return this.vote(s, a.to); if (a.k === 'look') { if (this.phase === 'lobby') { s.look = this.freeLook(a.v, s); this.rosV++; } return; }
     if (this.phase !== 'play') return;
     if (a.k === 'pos') { if (s.hole >= 0 || a.tp !== s.tp) return; const x = +a.x, y = +a.y; if (!(x > 0 && y > 0)) return; if (s.alive && (Town.solid(x, y) || Math.hypot(x - s.x, y - s.y) > 260)) { s.tp++; return; } s.x = x; s.y = y; s.f = a.f < 0 ? -1 : 1; s.m = a.m ? 1 : 0; return; }
     if (a.k === 'job') { const j = s.jobs.find(j => j.id === a.id && !j.done), J = Town.JOBS[a.id]; if (j && near(J[2], J[3], 110) && !s.beast) { j.done = true; this.done++; this.emit({ e:'job', i }); } return; }
@@ -98,7 +102,7 @@ class Game {
   }
   quiet() { return !this.seats.some(s => s.token && !s.bot && s.alive); } // nobody real is still alive, so don't dawdle
   stepMeet(dt) {
-    this.t -= dt * (this.quiet() ? 4 : 1); const age = RULES.meet - this.t;
+    this.t -= dt; const age = RULES.meet - this.t;
     for (const s of this.alive()) { if (!s.bot || !s.ai) continue; const q = s.ai.say; if (q.length && age >= q[0].at) { const c = q.shift(); this.speak(s, c); } if (this.meet.votes[this.seats.indexOf(s)] === undefined && age >= s.ai.vote) this.vote(s, this.choose(s)); if (this.phase !== 'meet') return; }
     if (this.t <= 0) this.tally();
   }
@@ -106,7 +110,7 @@ class Game {
   tally() {
     const n = {}; for (const v of Object.values(this.meet.votes)) n[v] = (n[v] || 0) + 1; let best = -1, top = n[-1] || 0, tie = false; for (const k in n) if (+k >= 0) { if (n[k] > top) { best = +k; top = n[k]; tie = false; } else if (n[k] === top) tie = true; }
     if (tie) best = -1; if (best >= 0) { const s = this.seats[best]; s.alive = false; s.known = false; s.voted = true; if (!s.beast) for (const c of this.meet.claims) if (c.who === best && c.kind === 'saw') this.seats.forEach(q => q.ai && (q.ai.wrong[c.by] = 1)); }
-    this.out = { who:best, tie, beast:best >= 0 && this.seats[best].beast, votes:this.meet.votes, left:this.alive(true).length }; this.phase = 'out'; this.t = 7; this.emit({ e:'out', who:best });
+    this.out = { who:best, tie, beast:best >= 0 && this.seats[best].beast, votes:this.meet.votes, left:this.alive(true).length }; this.phase = 'out'; this.t = 4.5; this.emit({ e:'out', who:best });
   }
   say(s, a) { // a person speaking: either a button (claim) or typed words
     if (this.phase !== 'meet' && this.phase !== 'lobby') return; const now = this.clock; if (s.lastSay && now - s.lastSay < .7) return; s.lastSay = now; const i = this.seats.indexOf(s), who = this.seats[a.who], N = who && who.name;
@@ -128,4 +132,4 @@ class Game {
   }
   roster() { return { t:'r', v:this.rosV, s:this.seats.map(s => [s.name, s.look, s.token ? 1 : 0, s.token && s.bot ? 1 : 0]) }; }
 }
-if (typeof module !== 'undefined') { global.Game = Game; global.RULES = RULES; global.FOLK = FOLK; global.dist2 = dist2; module.exports = { Game, RULES }; }
+if (typeof module !== 'undefined') { global.Game = Game; global.RULES = RULES; global.FOLK = FOLK; global.dist2 = dist2; global.cleanLook = cleanLook; module.exports = { Game, RULES }; }
