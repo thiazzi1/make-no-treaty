@@ -1,6 +1,6 @@
 // Lets the game open without a connection once it has been played online.
 // Code is always fetched fresh when there is a connection, so nobody gets stuck on an old version.
-const NAME = 'mnt-20', CORE = ['./', 'css/style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'audio/music.json', ...['data','sim','art','art2','art3','audio','screens','honours','modes','duel','net','battle'].map(f => `js/${f}.js`),
+const NAME = 'mnt-21', CORE = ['./', 'css/style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'audio/music.json', ...['data','sim','art','art2','art3','audio','screens','honours','modes','duel','net','battle'].map(f => `js/${f}.js`),
   'village/', 'village/style.css', 'village/icon.png', 'village/manifest.webmanifest', ...['town','game','bots','net','draw','jobs','ui'].map(f => `village/${f}.js`),
   'marque/', 'marque/style.css', 'marque/icon.png', 'marque/manifest.webmanifest', ...['data','sea','game','officers','net','art','games','stations','hum','ui'].map(f => `marque/${f}.js`),
   'orders/', 'orders/style.css', 'orders/icon.png', 'orders/manifest.webmanifest', ...['data','game','net','land','draw','ui'].map(f => `orders/${f}.js`),

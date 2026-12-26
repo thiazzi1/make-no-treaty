@@ -124,7 +124,7 @@ The setting, characters and names belong to the book's author. No licence to reu
 
 ## Last Orders
 
-A fourth game, in `orders/`: https://thiazzi1.github.io/make-no-treaty/orders/. An arcade shooter for 1 to 6 phones. They come in through the gates in waves. Every kill adds to your streak, and streaks earn weapons and better weapons. There are six arenas from the main game's maps, two armies, twelve weapons, four difficulties, a boss every tenth wave, and a mode where you shoot each other instead.
+A fourth game, in `orders/`: https://thiazzi1.github.io/make-no-treaty/orders/. An arcade shooter for 1 to 6 phones. They come in through the gates in waves. Every kill adds to your streak, and streaks earn weapons and better weapons. Nearly all of them are slow and fight up close, because a steady supply is what keeps a streak going. There are six arenas from the main game's maps, two armies, twelve weapons, four difficulties, a boss every tenth wave, and a mode where you shoot each other instead.
 
 Everybody walks about on their own phone. For the whole arena on a television, open https://thiazzi1.github.io/make-no-treaty/orders/tv/ in the TV's browser. It finds the game by itself.
 
