@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><base href="../../"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Last Orders: big screen</title><meta name="description" content="The big screen for a game of Last Orders. Open it on a television while everybody plays on their phones."><meta name="theme-color" content="#1a1512"><link rel="icon" href="orders/icon.png"><link rel="stylesheet" href="orders/tv/tv.css"></head>
+<body>
+<canvas id="cv"></canvas><div id="wait"></div>
+<aside id="side" hidden><div id="top"></div><div id="men"></div><div id="log"></div><div id="qr"><img src="orders/tv/qr.svg" alt=""><span>Come and join in. Point a phone at this.</span></div></aside>
+<div id="big"></div><a id="other" href="tv/">Playing Letters of Marque instead?</a><div id="snd">Press OK on the remote for sound</div><div id="lost" hidden>Waiting for the phones…</div>
+<script>
+// Written plainly on purpose, so that even a television too old to play can say so.
+window.onerror = function () { if (!window.TV) { document.getElementById('wait').innerHTML = '<div class="box"><h1>This TV’s browser is too old</h1><p>Open this same page on a laptop, tablet or spare phone and put that on the TV instead, with a cable or by casting the screen.</p></div>'; } };
+if (!window.RTCPeerConnection && !window.webkitRTCPeerConnection) { document.getElementById('wait').innerHTML = '<div class="box"><h1>This TV’s browser can’t join in</h1><p>It’s missing the part that connects to phones. Open this same page on a laptop, tablet or spare phone and put that on the TV instead, with a cable or by casting the screen.</p></div>'; window.NOPE = 1; }
+</script>
+<script src="orders/tv/bundle.js?1"></script>
+</body></html>
