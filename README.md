@@ -107,6 +107,9 @@ Everybody runs one station and sees only their part of what's happening. Automat
 
 Neutral and hospital ships are protected, and firing on them or on anybody who has surrendered goes on the ship's record. The ship's log is saved on every player's device at each port, so any of them can carry on with her another day.
 
+For a television, open https://thiazzi1.github.io/make-no-treaty/tv/. It finds the game by itself, takes nobody's seat, and shows the ship, the chart and who's doing what.
+
+- `tv/`: the big screen. `tv/bundle.js` is made from the other files for older browsers, so run `node tools/tv.js` after changing anything in `tv/tv.js`, `marque/` or `js/audio.js`
 - `marque/data.js`: ships, cargo, ports, upgrades and words. `marque/sea.js`: the chart. `marque/game.js`: the rules
 - `marque/officers.js`: the automatic officers. `marque/games.js`: the small puzzles
 - `marque/net.js`, `marque/art.js`, `marque/hum.js`, `marque/stations.js`, `marque/ui.js`: finding games, drawing, engine and weather noise, the six stations, and everything else on screen

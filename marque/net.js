@@ -1,7 +1,7 @@
 // Finding and joining games. There is no server and no code to type: every open game sits in one of a few numbered
 // places on the free PeerJS service, and the title screen simply knocks on all of them and lists whoever answers.
 const Net = (() => {
-  const VER = 4, SLOTS = 6, ID = i => `no-treaty-marque-v${VER}-${i}`, opt = () => window.NETOPT || {};
+  const VER = 5, SLOTS = 6, ID = i => `no-treaty-marque-v${VER}-${i}`, opt = () => window.NETOPT || {};
   let peer = null, mode = '', conns = new Map(), slot = -1, link = null, heard = 0, hooks = {}, timers = [], retry = 0, me = null, epoch = 0;
   const token = (() => { let t; try { t = sessionStorage.getItem('lm-token'); if (!t) { const [last, at] = (localStorage.getItem('lm-last') || '').split('|'), ago = Date.now() - at; if (last && ago > 4500 && ago < 1e7) t = last; } } catch {} /* closed the page and opened it again: still the same person, unless that page is still open */ t = t || Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('lm-token', t); } catch {} return t; })();
   setInterval(() => { if (mode === 'host' || mode === 'guest') try { localStorage.setItem('lm-last', token + '|' + Date.now()); } catch {} }, 2000);
@@ -24,7 +24,7 @@ const Net = (() => {
   function join(i, who, h) {
     const c = browse.take && browse.take(i); if (!c || !c.open) return false; hooks = h; mode = 'guest'; slot = i; link = c; me = who; heard = Date.now(); retry = 0; heirs = false; hello(); beat(); return true;
   }
-  const hello = () => send(link, { t:'join', token, name:me.name, look:me.look });
+  const hello = () => send(link, me.watch ? { t:'watch' } : { t:'join', token, name:me.name, look:me.look });
   function beat() { const E = epoch; timers.push(setInterval(() => { if (E !== epoch) return; const q = Date.now() - heard; send(link, { t:'hi' }); if (q > 90000) { hooks.lost('The game stopped answering.'); return; } hooks.quiet(q > 4500); if ((left || q > 15000) && hooks.heir()) takeOver(E); if (left || q > 10000) dropped(E); }, 1500)); }
   // If the person running the game goes, the player holding the spare copy claims the same place, and everyone else finds it there.
   let left = false, heirs = false, claiming = null;
@@ -49,12 +49,13 @@ const Net = (() => {
     claim(); }
   function serve(p, h, E) { // look after everybody who connects to us
       p.on('connection', c => { if (E !== epoch) return c.close(); const x = { c, seat:-1, heard:Date.now() }; c.on('open', () => { if (E !== epoch || conns.size > 40) return c.close(); conns.set(c.peer + c.connectionId, x); send(c, h.info()); });
-        c.on('data', m => { if (E !== epoch || !m) return; x.heard = Date.now(); if (m.t === 'join') { x.token = String(m.token || '').slice(0, 40); const s = h.join(String(m.token || '').slice(0, 40), m.name, String(m.look ?? '').slice(0, 30)); if (s < 0) return send(c, { t:'full' }); for (const y of conns.values()) if (y !== x && y.seat === s) y.seat = -1; x.seat = s; x.away = false; send(c, { t:'in', i:s }); h.sync(); } else if (m.t === 'bye') gone(); else if (x.seat >= 0) { if (x.away) { x.away = false; h.back(x.seat); } if (m.t === 'a') h.act(x.seat, m.a); } });
+        c.on('data', m => { if (E !== epoch || !m) return; x.heard = Date.now(); if (m.t === 'watch') { x.watch = true; send(c, { t:'in', i:-1 }); h.sync(); if (h.watched) h.watched(); } else if (m.t === 'join') { x.token = String(m.token || '').slice(0, 40); const s = h.join(String(m.token || '').slice(0, 40), m.name, String(m.look ?? '').slice(0, 30)); if (s < 0) return send(c, { t:'full' }); for (const y of conns.values()) if (y !== x && y.seat === s) y.seat = -1; x.seat = s; x.away = false; send(c, { t:'in', i:s }); h.sync(); } else if (m.t === 'bye') gone(); else if (x.seat >= 0) { if (x.away) { x.away = false; h.back(x.seat); } if (m.t === 'a') h.act(x.seat, m.a); } });
         const gone = () => { conns.delete(c.peer + c.connectionId); if (x.seat >= 0) { const s = x.seat; x.seat = -1; h.left(s); } }; c.on('close', gone); });
     p.on('error', e => { if (E === epoch && peer === p && slot >= 0 && e.type === 'unavailable-id') h.usurped(); });
-    timers.push(setInterval(() => { if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch {} } for (const [k, x] of conns) { const q = Date.now() - x.heard; if (x.seat >= 0 && q > 7000 && !x.away) { x.away = true; h.left(x.seat, true); } if (x.seat >= 0 && q > 180000 || x.seat < 0 && !x.c.open) conns.delete(k); else send(x.c, x.seat < 0 ? h.info() : { t:'hi' }); } }, 1500));
+    timers.push(setInterval(() => { if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch {} } for (const [k, x] of conns) { const q = Date.now() - x.heard; if (x.seat >= 0 && q > 7000 && !x.away) { x.away = true; h.left(x.seat, true); } if (x.seat >= 0 && q > 180000 || x.seat < 0 && !x.c.open) conns.delete(k); else if (x.watch && q > 60000) { conns.delete(k); try { x.c.close(); } catch {} } else send(x.c, x.seat < 0 && !x.watch ? h.info() : { t:'hi' }); } }, 1500));
   }
-  const each = f => { for (const x of conns.values()) if (x.seat >= 0 && x.c.open && !(x.c.dataChannel && x.c.dataChannel.bufferedAmount > 60000)) { const m = f(x.seat); if (m) send(x.c, m); } };
+  // w is what a television gets: it watches, and has no seat
+  const each = (f, w) => { for (const x of conns.values()) if ((x.seat >= 0 || x.watch && w) && x.c.open && !(x.c.dataChannel && x.c.dataChannel.bufferedAmount > 60000)) { const m = x.seat >= 0 ? f(x.seat) : w(); if (m) send(x.c, m); } };
   const spare = () => { const L = [...conns.values()].filter(x => x.seat >= 0 && !x.away && x.c.open).map(x => x.seat); return L.length ? Math.min(...L) : -1; }; // who should hold the copy
   const reseat = f => { for (const x of conns.values()) if (x.seat >= 0) x.seat = f(x.token); }; // seat numbers can change between rounds
   document.addEventListener('visibilitychange', () => { if (!document.hidden && peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch {} } }); addEventListener('pagehide', () => { if (link) send(link, { t:'bye' }); for (const x of conns.values()) send(x.c, { t:'bye' }); });

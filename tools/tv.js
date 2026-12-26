@@ -1,0 +1,6 @@
+// Televisions run old browsers, so the big screen gets one file with everything rewritten in older JavaScript.
+// Run this after changing tv/tv.js or anything it uses in marque/ or js/audio.js:  npm i esbuild && node tools/tv.js
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), es = require(process.env.ESBUILD || 'esbuild'), rd = f => fs.readFileSync(path.join(root, f), 'utf8');
+const src = ['vendor/peerjs.min.js', 'js/audio.js', ...['data', 'sea', 'game', 'officers', 'net', 'art', 'games', 'stations', 'hum'].map(f => `marque/${f}.js`), 'tv/tv.js'];
+const old = "if (!Object.fromEntries) Object.fromEntries = function (L) { var o = {}; Array.from(L).forEach(function (p) { o[p[0]] = p[1]; }); return o; }; if (!Array.prototype.flat) Array.prototype.flat = function () { return [].concat.apply([], this); }; if (!Array.prototype.flatMap) Array.prototype.flatMap = function (f) { return [].concat.apply([], this.map(f)); }; if (!window.globalThis) window.globalThis = window;\n";
+const out = old + src.map(f => es.transformSync(rd(f), { target:'chrome61', minifyWhitespace:true, minifySyntax:true, charset:'utf8' }).code).join('\n;\n'); fs.writeFileSync(path.join(root, 'tv/bundle.js'), '// Made by tools/tv.js. Change the originals, not this.\n' + out); console.log('tv/bundle.js', Math.round(out.length / 1024) + ' KB');
