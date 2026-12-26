@@ -1,7 +1,7 @@
 // Finding and joining games. There is no server and no code to type: every open game sits in one of a few numbered
 // places on the free PeerJS service, and the title screen simply knocks on all of them and lists whoever answers.
 const Net = (() => {
-  const VER = 4, SLOTS = 6, ID = i => `no-treaty-orders-v${VER}-${i}`, opt = () => window.NETOPT || {};
+  const VER = 5, SLOTS = 6, ID = i => `no-treaty-orders-v${VER}-${i}`, opt = () => window.NETOPT || {};
   let peer = null, mode = '', conns = new Map(), slot = -1, link = null, heard = 0, hooks = {}, timers = [], retry = 0, me = null, epoch = 0;
   const token = (() => { let t; try { t = sessionStorage.getItem('lo-token'); if (!t) { const [last, at] = (localStorage.getItem('lo-last') || '').split('|'), ago = Date.now() - at; if (last && ago > 4500 && ago < 1e7) t = last; } } catch {} /* closed the page and opened it again: still the same person, unless that page is still open */ t = t || Math.random().toString(36).slice(2) + Date.now().toString(36); try { sessionStorage.setItem('lo-token', t); } catch {} return t; })();
   setInterval(() => { if (mode === 'host' || mode === 'guest') try { localStorage.setItem('lo-last', token + '|' + Date.now()); } catch {} }, 2000);
@@ -22,9 +22,9 @@ const Net = (() => {
   }
   // ---------- joining one ----------
   function join(i, who, h) {
-    const c = browse.take && browse.take(i); if (!c || !c.open) return false; hooks = h; mode = 'guest'; slot = i; link = c; me = who; heard = Date.now(); retry = 0; heirs = false; hello(); beat(); return true;
+    const c = browse.take && browse.take(i); if (!c || !c.open) return false; hooks = h; mode = 'guest'; left = false; again = 0; slot = i; link = c; me = who; heard = Date.now(); retry = 0; heirs = false; hello(); beat(); return true;
   }
-  const hello = () => send(link, me.watch ? { t:'watch' } : { t:'join', token, name:me.name, look:me.look });
+  let said = 0; const hello = () => { said = Date.now(); say(); }, say = () => send(link, me.watch ? { t:'watch' } : { t:'join', token, name:me.name, look:me.look });
   function beat() { const E = epoch; timers.push(setInterval(() => { if (E !== epoch) return; const q = Date.now() - heard; send(link, { t:'hi' }); if (q > 90000) { hooks.lost('The game stopped answering.'); return; } hooks.quiet(q > 4500); if ((left || q > 15000) && hooks.heir()) takeOver(E); if (left || q > 10000) dropped(E); }, 1500)); }
   // If the person running the game goes, the player holding the spare copy claims the same place, and everyone else finds it there.
   let left = false, heirs = false, claiming = null;
@@ -33,11 +33,11 @@ const Net = (() => {
     p.on('open', () => { if (E !== epoch || !left && Date.now() - heard < 6000) return off(); up = true; claiming = null; const old = peer, h = hooks.promote(); epoch++; timers.forEach(clearInterval); timers = []; link = null; left = false; conns = new Map(); mode = 'host'; hooks = h; peer = p; slot = s; setTimeout(() => { try { old.destroy(); } catch {} }, 300); serve(p, h, epoch); h.up(s); });
     p.on('error', () => { if (!up) off(); });
   }
-  function fromHost(m) { heard = Date.now(); if (!m) return; if (m.t === 'bye') { left = true; link = null; if (hooks.heirs()) { hooks.quiet(true); return; } hooks.lost('The person running the game has gone, and there was nobody else to take over.'); return; }
+  function fromHost(m) { heard = Date.now(); if (!m) return; if (m.t === 'info') { if (Date.now() - said > 2500) hello(); return; } /* they think we're only looking, so say again who we are */ if (m.t === 'bye') { left = true; link = null; if (hooks.heirs()) { hooks.quiet(true); return; } hooks.lost('The person running the game has gone, and there was nobody else to take over.'); return; }
     left = false; if (m.t === 'full') { hooks.lost('That game is full.'); return; } hooks.msg(m); }
   let again = 0;
   function dropped(E) { // keep trying the same place: our seat is kept for us
-    if (E !== epoch || mode !== 'guest' || Date.now() - again < 3000) return; again = Date.now(); const p = peer; if (!p || p.destroyed) return; if (p.disconnected) { try { p.reconnect(); } catch {} } const c = p.connect(ID(slot), { reliable:true }); if (!c) return; c.on('open', () => { if (E !== epoch) return c.close(); link = c; hello(); }); c.on('data', m => { if (link === c && E === epoch) fromHost(m); }); c.on('close', () => { if (link === c) dropped(E); });
+    if (E !== epoch || mode !== 'guest' || Date.now() - again < 3000) return; again = Date.now(); const p = peer; if (!p || p.destroyed) return; if (p.disconnected) { try { p.reconnect(); } catch {} } const c = p.connect(ID(slot), { reliable:true }); if (!c) return; c.on('open', () => { if (E !== epoch || link && link !== c && link.open && Date.now() - heard < 3000) return c.close(); const o = link; link = c; hello(); if (o && o !== c) try { o.close(); } catch {} }); c.on('data', m => { if (link === c && E === epoch) fromHost(m); }); c.on('close', () => { if (link === c) dropped(E); });
   }
   const toHost = m => send(link, m);
   // ---------- running one ----------
@@ -50,7 +50,7 @@ const Net = (() => {
   function serve(p, h, E) { // look after everybody who connects to us
       p.on('connection', c => { if (E !== epoch) return c.close(); const x = { c, seat:-1, heard:Date.now() }; c.on('open', () => { if (E !== epoch || conns.size > 40) return c.close(); conns.set(c.peer + c.connectionId, x); send(c, h.info()); });
         c.on('data', m => { if (E !== epoch || !m) return; x.heard = Date.now(); if (m.t === 'watch') { x.watch = true; send(c, { t:'in', i:-1 }); h.sync(); if (h.watched) h.watched(); } else if (m.t === 'join') { x.token = String(m.token || '').slice(0, 40); const s = h.join(String(m.token || '').slice(0, 40), m.name, String(m.look ?? '').slice(0, 30)); if (s < 0) return send(c, { t:'full' }); for (const y of conns.values()) if (y !== x && y.seat === s) y.seat = -1; x.seat = s; x.away = false; send(c, { t:'in', i:s }); h.sync(); } else if (m.t === 'bye') gone(); else if (x.seat >= 0) { if (x.away) { x.away = false; h.back(x.seat); } if (m.t === 'a') h.act(x.seat, m.a); } });
-        const gone = () => { conns.delete(c.peer + c.connectionId); if (x.seat >= 0) { const s = x.seat; x.seat = -1; h.left(s); } }; c.on('close', gone); });
+        const gone = () => { if (E !== epoch) return; conns.delete(c.peer + c.connectionId); if (x.seat >= 0) { const s = x.seat; x.seat = -1; h.left(s); } }; c.on('close', gone); });
     p.on('error', e => { if (E === epoch && peer === p && slot >= 0 && e.type === 'unavailable-id') h.usurped(); });
     timers.push(setInterval(() => { if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch {} } for (const [k, x] of conns) { const q = Date.now() - x.heard; if (x.seat >= 0 && q > 7000 && !x.away) { x.away = true; h.left(x.seat, true); } if (x.seat >= 0 && q > 180000 || x.seat < 0 && !x.c.open) conns.delete(k); else if (x.watch && q > 60000) { conns.delete(k); try { x.c.close(); } catch {} } else send(x.c, x.seat < 0 && !x.watch ? h.info() : { t:'hi' }); } }, 1500));
   }

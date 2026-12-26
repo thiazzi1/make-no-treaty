@@ -49,7 +49,14 @@ const MAPS = {
 };
 // name, how many of them, points, which wave you start on, and what streak's worth of weapons you start with
 const LEVELS = [['Quiet night', .8, 1, 1, 0], ['Busy', 1, 1.5, 1, 0], ['Match day', 1.25, 2.5, 5, 21], ['Lock-in', 1.4, 4, 15, 64]];
+// The four settings, side by side: Quiet night, Busy, Match day, Lock-in. Run  node tools/balance.js  after touching any of this
+const BAL = {
+  dmg:[1, 1.65, 1.95, 1.8], hp:[.9, 1.15, 1.25, 1.2], speed:[1, 1.06, 1.14, 1.14], // how hard, how tough, how fast
+  rush:[1.1, 1.35, 1.5, 1.4], heal:[999, 55, 45, 45], crate:[10, 11, 12, 11], // how quickly they pour in, what a crate mends, seconds between crates
+  from:6, dmgW:.05, hpW:.0045, hpN:.45, // after wave `from` they hit harder and take more putting down, more so with more people
+  gang:.07, many:.8, pace:.9, room:135, // for each extra person: a bit tougher, this much more crowd, this much faster. And the most at once
+};
 // the ones worth stopping for
 const GOLD = { 43:'Hold it down.', 61:'You can see them. You can hit them.', 90:'Four times the damage it came with.', 100:'It isn’t supposed to do that.', 120:'Nobody can afford this.', 125:'That’s everything on the shelf.' };
 const QUIPS = { giant:['Something enormous is coming','The ground’s moving','That one’s not in the leaflet','Mind out'], wave:['They’ve brought friends.','Here we go again.','Who left the gate open?','Mind the furniture.','Drink up.','More of them. Marvellous.','Somebody put the kettle on for after.'], clear:['Quiet. Reload.','All clear. Check the sandbags.','That’s that lot.','Tea. Quickly.'], down:['is having a lie-down','is on the floor','has been knocked over','is asking for a doctor'], up:['is back on their feet','is up, and annoyed','has had a sit-down and feels better'] };
-if (typeof module !== 'undefined') Object.assign(globalThis, { CROWD, GOLD, C, MWID, MHEI, CHARS, COLS, GUNS, ORDER, LADDER, FOES, SIDES, MAPS, LEVELS, QUIPS });
+if (typeof module !== 'undefined') Object.assign(globalThis, { BAL, CROWD, GOLD, C, MWID, MHEI, CHARS, COLS, GUNS, ORDER, LADDER, FOES, SIDES, MAPS, LEVELS, QUIPS });

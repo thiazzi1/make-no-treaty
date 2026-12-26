@@ -133,4 +133,5 @@ Everybody walks about on their own phone. For the whole arena on a television, o
 - `orders/game.js`: the rules. `orders/draw.js`: the picture, shared by phones and the television. `orders/ui.js`: controls and pages. `orders/net.js`: finding games
 - `orders/tv/`: the big screen. Run `node tools/tv.js` after changing anything it uses
 - `node tools/orders.js 10 3 1`: plays ten evenings with three helpers on difficulty 1, and reports how far they got
+- `node tools/balance.js 4`: plays every difficulty with 1 to 6 people of three standards and prints how far each got. The numbers it's testing are `BAL` in `orders/data.js`
 - When a change means old and new pages can't play together, raise `VER` in `orders/net.js` and the number in `orders/version.json`
