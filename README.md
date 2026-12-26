@@ -124,11 +124,12 @@ The setting, characters and names belong to the book's author. No licence to reu
 
 ## Last Orders
 
-A fourth game, in `orders/`: https://thiazzi1.github.io/make-no-treaty/orders/. An arcade shooter for 1 to 6 phones. They come in through the gates in waves. Every kill adds to your streak, and streaks earn weapons and better weapons. There are five arenas, two armies, twelve weapons, three difficulties, a boss every tenth wave, and a mode where you shoot each other instead.
+A fourth game, in `orders/`: https://thiazzi1.github.io/make-no-treaty/orders/. An arcade shooter for 1 to 6 phones. They come in through the gates in waves. Every kill adds to your streak, and streaks earn weapons and better weapons. There are six arenas from the main game's maps, two armies, twelve weapons, four difficulties, a boss every tenth wave, and a mode where you shoot each other instead.
 
 Everybody walks about on their own phone. For the whole arena on a television, open https://thiazzi1.github.io/make-no-treaty/orders/tv/ in the TV's browser. It finds the game by itself.
 
 - `orders/data.js`: characters, weapons, the ladder of rewards, enemies and arenas. Most of the balance is numbers in here
+- `orders/land.js`: the arenas' scenery, painted in code
 - `orders/game.js`: the rules. `orders/draw.js`: the picture, shared by phones and the television. `orders/ui.js`: controls and pages. `orders/net.js`: finding games
 - `orders/tv/`: the big screen. Run `node tools/tv.js` after changing anything it uses
 - `node tools/orders.js 10 3 1`: plays ten evenings with three helpers on difficulty 1, and reports how far they got
